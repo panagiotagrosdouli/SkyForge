@@ -105,4 +105,27 @@ ros2 launch skyforge_ros2 skyforge_px4_camera.launch.py \
 The PX4 adapter converts PX4 NED/FRD coordinates to ROS ENU/FLU before publishing `/skyforge/uav/pose`.
 The PX4 bridge is optional and expects `px4_msgs` from the PX4 ROS 2 interface workspace to be sourced before launching it; it is intentionally not a mandatory dependency of the core Gazebo package.
 
+## Real PX4 SITL + Gazebo profile
+
+For flight dynamics rather than the deterministic `set_pose` baseline, use PX4 SITL's camera-equipped X500 model:
+
+```bash
+cd ~/PX4-Autopilot
+make px4_sitl gz_x500_depth
+```
+
+In a second terminal, source a ROS2 workspace containing `px4_msgs`, start the Micro XRCE-DDS agent on UDP 8888, and launch the SkyForge offboard controller:
+
+```bash
+MicroXRCEAgent udp4 -p 8888
+ros2 launch skyforge_ros2 skyforge_px4_sitl.launch.py method:=orbit
+```
+
+The node publishes PX4 `OffboardControlMode`, `TrajectorySetpoint` and `VehicleCommand` messages in NED coordinates, while the pose bridge converts PX4 odometry back to ROS ENU. The camera topic is configurable because PX4 model/topic names can differ:
+
+```bash
+ros2 launch skyforge_ros2 skyforge_px4_sitl.launch.py \
+  camera_gz_topic:=/world/default/model/x500_depth_0/link/camera_link/sensor/IMX214/image
+```
+
 The nodes use ROS 2 sensor-data QoS for camera, `CameraInfo` and PX4 streams. The default parameter file is installed at `share/skyforge_ros2/config/skyforge.yaml`; override individual values in launch files when connecting different hardware.

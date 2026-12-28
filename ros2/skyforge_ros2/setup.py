@@ -16,6 +16,7 @@ setup(
             "launch/skyforge_mavros_camera.launch.py",
             "launch/skyforge_px4_camera.launch.py",
             "launch/skyforge_gazebo_rviz.launch.py",
+            "launch/skyforge_px4_sitl.launch.py",
         ]),
         (f"share/{package_name}/rviz", ["rviz/skyforge.rviz"]),
         (f"share/{package_name}/worlds", ["worlds/skyforge_world.sdf"]),
@@ -29,6 +30,7 @@ setup(
             "skyforge_reconstruction_node = skyforge_ros2.reconstruction_node:main",
             "skyforge_pose_bridge = skyforge_ros2.pose_bridge_node:main",
             "skyforge_px4_pose_bridge = skyforge_ros2.px4_pose_bridge_node:main",
+            "skyforge_px4_offboard = skyforge_ros2.px4_offboard_node:main",
         ],
     },
 )

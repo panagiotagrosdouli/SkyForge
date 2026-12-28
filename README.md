@@ -15,6 +15,7 @@ SkyForge is a reproducible baseline for UAV viewpoint planning, synthetic RGB da
 - real USB/MIPI RGB camera launch with V4L2 and calibration support;
 - MAVROS pose bridge for real UAV integration;
 - native PX4 VehicleOdometry bridge with NED/FRD to ENU/FLU conversion;
+- PX4 SITL offboard profile with real X500 flight dynamics and RGB camera bridge;
 - a lightweight synthetic scene renderer for RGB frames;
 - a baseline colored point-cloud reconstruction and ASCII PLY export;
 - trajectory and reconstruction metrics;
@@ -45,6 +46,8 @@ ros2 launch skyforge_ros2 skyforge_simulation.launch.py method:=orbit
 ros2 launch skyforge_ros2 skyforge_gazebo.launch.py method:=orbit
 ros2 launch skyforge_ros2 skyforge_gazebo_rviz.launch.py method:=orbit
 ```
+
+For real PX4 SITL flight dynamics, see [`px4/README.md`](px4/README.md). The deterministic Gazebo launch remains available as a reproducible baseline; the PX4 profile uses `make px4_sitl gz_x500_depth` and ROS 2 offboard setpoints.
 
 The experiment writes `results.json`, `metrics.csv`, captured `.npy` RGB frames and `orbit.ply`/`lawnmower.ply` under the selected output directory.
 

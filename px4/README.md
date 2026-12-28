@@ -1,0 +1,49 @@
+# PX4 SITL + Gazebo + ROS 2 profile
+
+This profile uses PX4's real SITL flight stack and Gazebo's camera-equipped X500 model. It is separate from the deterministic SkyForge baseline, which is intentionally used for fast reproducible experiments.
+
+## Start the real simulation
+
+Terminal 1, PX4 SITL + Gazebo Harmonic:
+
+```bash
+cd ~/PX4-Autopilot
+make px4_sitl gz_x500_depth
+```
+
+Terminal 2, ROS 2 DDS agent:
+
+```bash
+MicroXRCEAgent udp4 -p 8888
+```
+
+Terminal 3, SkyForge offboard mission:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/ros2_px4_ws/install/setup.bash
+ros2 launch skyforge_ros2 skyforge_px4_sitl.launch.py method:=orbit
+```
+
+The offboard node publishes:
+
+- `/fmu/in/offboard_control_mode`
+- `/fmu/in/trajectory_setpoint`
+- `/fmu/in/vehicle_command`
+
+It consumes PX4 local position and republishes the vehicle pose to `/skyforge/uav/pose` in ROS ENU coordinates. The camera bridge maps the Gazebo RGB image to `/skyforge/camera/image_raw`.
+
+Check the actual camera topic before launching if the model version uses a different name:
+
+```bash
+gz topic -l | grep -E 'camera|IMX214|image'
+```
+
+Then pass the discovered topic:
+
+```bash
+ros2 launch skyforge_ros2 skyforge_px4_sitl.launch.py \
+  camera_gz_topic:=/world/default/model/x500_depth_0/link/camera_link/sensor/IMX214/image
+```
+
+PX4 requires a continuous offboard proof-of-life stream before arming; the SkyForge node publishes `OffboardControlMode` continuously and sends position setpoints in PX4 NED coordinates.
