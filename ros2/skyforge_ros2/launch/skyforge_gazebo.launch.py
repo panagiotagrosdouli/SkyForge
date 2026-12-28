@@ -27,6 +27,7 @@ def generate_launch_description():
                 "method": LaunchConfiguration("method"),
                 "speed": LaunchConfiguration("speed"),
                 "capture_dir": "outputs/ros2_frames",
+                "autostart": True,
             }],
         ),
         Node(

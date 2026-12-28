@@ -27,6 +27,7 @@ class SkyForgeSimulationNode:
             from std_msgs.msg import String
             from sensor_msgs.msg import Image
             from visualization_msgs.msg import Marker
+            from std_srvs.srv import Trigger
         except ImportError as exc:  # pragma: no cover - requires ROS 2 installation
             raise RuntimeError(
                 "ROS 2 integration requires a sourced ROS 2 installation and rosdep dependencies"
@@ -39,6 +40,7 @@ class SkyForgeSimulationNode:
                 self.declare_parameter("speed", 2.0)
                 self.declare_parameter("publish_rate", 20.0)
                 self.declare_parameter("capture_dir", "outputs/ros2_frames")
+                self.declare_parameter("autostart", True)
                 config = ExperimentConfig()
                 method = self.get_parameter("method").get_parameter_value().string_value
                 speed = self.get_parameter("speed").get_parameter_value().double_value
@@ -58,6 +60,7 @@ class SkyForgeSimulationNode:
                     obstacles=[SphereObstacle(config.structure_center, config.structure_radius)],
                 ).run(waypoints).states
                 self.index = 0
+                self.running = bool(self.get_parameter("autostart").value)
                 self.path = Path()
                 self.pose_pub = self.create_publisher(PoseStamped, "/skyforge/uav/pose", 10)
                 self.path_pub = self.create_publisher(Path, "/skyforge/uav/path", 10)
@@ -69,9 +72,35 @@ class SkyForgeSimulationNode:
                 self.image_sub = self.create_subscription(
                     Image, "/skyforge/camera/image_raw", self.on_image, 10
                 )
+                self.start_srv = self.create_service(Trigger, "/skyforge/mission/start", self.start_mission)
+                self.stop_srv = self.create_service(Trigger, "/skyforge/mission/stop", self.stop_mission)
+                self.reset_srv = self.create_service(Trigger, "/skyforge/mission/reset", self.reset_mission)
                 period = 1.0 / max(self.get_parameter("publish_rate").value, 1.0)
                 self.timer = self.create_timer(period, self.tick)
                 self.get_logger().info(f"SkyForge ROS2 simulation started: {method}")
+
+            def start_mission(self, request, response):
+                del request
+                self.running = True
+                response.success = True
+                response.message = "mission started"
+                return response
+
+            def stop_mission(self, request, response):
+                del request
+                self.running = False
+                response.success = True
+                response.message = "mission stopped"
+                return response
+
+            def reset_mission(self, request, response):
+                del request
+                self.index = 0
+                self.path.poses.clear()
+                self.running = False
+                response.success = True
+                response.message = "mission reset"
+                return response
 
             def on_image(self, message):
                 if message.encoding not in {"rgb8", "bgr8"}:
@@ -112,8 +141,9 @@ class SkyForgeSimulationNode:
                 self.path_pub.publish(self.path)
                 status = String()
                 status.data = (
-                    f"step={state.step} time={state.time:.2f} waypoint={state.target_index} "
-                    f"collision={state.collision} reached={state.reached_target}"
+                    f"running={self.running} step={state.step} time={state.time:.2f} "
+                    f"waypoint={state.target_index} collision={state.collision} "
+                    f"reached={state.reached_target}"
                 )
                 self.status_pub.publish(status)
                 marker = Marker()
@@ -131,7 +161,10 @@ class SkyForgeSimulationNode:
                 marker.color.b = 0.15
                 marker.color.a = 0.45
                 self.marker_pub.publish(marker)
-                self.index += 1
+                if self.running and self.index < len(self.states) - 1:
+                    self.index += 1
+                elif self.index >= len(self.states) - 1:
+                    self.running = False
 
         return _Node()
 

@@ -34,6 +34,20 @@ Available topics:
 - `/skyforge/structure` (`visualization_msgs/Marker`)
 - `/skyforge/camera/image_raw` (`sensor_msgs/Image`, bridged from Gazebo)
 
+Mission services:
+
+- `/skyforge/mission/start` (`std_srvs/Trigger`)
+- `/skyforge/mission/stop` (`std_srvs/Trigger`)
+- `/skyforge/mission/reset` (`std_srvs/Trigger`)
+
+Example control:
+
+```bash
+ros2 service call /skyforge/mission/stop std_srvs/srv/Trigger
+ros2 service call /skyforge/mission/reset std_srvs/srv/Trigger
+ros2 service call /skyforge/mission/start std_srvs/srv/Trigger
+```
+
 Open RViz2, set the fixed frame to `world`, and add `Path`, `Pose`, and `Marker` displays.
 
 The node is an adapter around the deterministic simulator, so it remains reproducible and does not require flight hardware.
