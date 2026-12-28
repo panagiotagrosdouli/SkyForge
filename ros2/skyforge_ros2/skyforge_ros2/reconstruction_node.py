@@ -13,10 +13,10 @@ _skyforge_source = os.environ.get("SKYFORGE_SOURCE")
 if _skyforge_source and _skyforge_source not in sys.path:
     sys.path.insert(0, _skyforge_source)
 
-from skyforge.config import Pose, Vec3
-from skyforge.camera import CameraModel
-from skyforge.reconstruction import reconstruct_proxy, write_ply
-from skyforge.sfm import reconstruct_sfm
+from skyforge.config import Pose, Vec3  # noqa: E402
+from skyforge.camera import CameraModel  # noqa: E402
+from skyforge.reconstruction import reconstruct_proxy, write_ply  # noqa: E402
+from skyforge.sfm import reconstruct_sfm  # noqa: E402
 
 
 def _yaw_from_quaternion(x: float, y: float, z: float, w: float) -> float:

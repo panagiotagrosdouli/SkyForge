@@ -13,9 +13,9 @@ _skyforge_source = os.environ.get("SKYFORGE_SOURCE")
 if _skyforge_source and _skyforge_source not in sys.path:
     sys.path.insert(0, _skyforge_source)
 
-from skyforge.config import ExperimentConfig
-from skyforge.flight import KinematicUAVSimulator, SphereObstacle
-from skyforge.planning import plan_lawnmower, plan_orbit
+from skyforge.config import ExperimentConfig  # noqa: E402
+from skyforge.flight import KinematicUAVSimulator, SphereObstacle  # noqa: E402
+from skyforge.planning import plan_lawnmower, plan_orbit  # noqa: E402
 
 
 def _quaternion_from_yaw(yaw: float) -> tuple[float, float, float, float]:
