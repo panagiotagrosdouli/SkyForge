@@ -10,6 +10,7 @@ class SkyForgePoseBridge:
         try:
             from geometry_msgs.msg import PoseStamped
             from rclpy.node import Node
+            from rclpy.qos import qos_profile_sensor_data
         except ImportError as exc:  # pragma: no cover - requires ROS 2 installation
             raise RuntimeError("ROS 2 pose bridge requires geometry_msgs and rclpy") from exc
 
@@ -24,7 +25,7 @@ class SkyForgePoseBridge:
                 self.frame_id = self.get_parameter("frame_id").value
                 self.publisher = self.create_publisher(PoseStamped, target, 10)
                 self.subscription = self.create_subscription(
-                    PoseStamped, source, self.on_pose, 10
+                    PoseStamped, source, self.on_pose, qos_profile_sensor_data
                 )
                 self.get_logger().info(f"Bridging {source} -> {target}")
 

@@ -48,6 +48,7 @@ class SkyForgePX4PoseBridge:
             from geometry_msgs.msg import PoseStamped
             from px4_msgs.msg import VehicleOdometry
             from rclpy.node import Node
+            from rclpy.qos import qos_profile_sensor_data
         except ImportError as exc:  # pragma: no cover - requires PX4 ROS2 workspace
             raise RuntimeError("PX4 bridge requires px4_msgs, geometry_msgs and rclpy") from exc
 
@@ -62,7 +63,7 @@ class SkyForgePX4PoseBridge:
                 self.frame_id = self.get_parameter("frame_id").value
                 self.publisher = self.create_publisher(PoseStamped, target, 10)
                 self.subscription = self.create_subscription(
-                    VehicleOdometry, source, self.on_odometry, 10
+                    VehicleOdometry, source, self.on_odometry, qos_profile_sensor_data
                 )
                 self.get_logger().info(f"Bridging PX4 {source} -> {target} (NED/FRD to ENU/FLU)")
 

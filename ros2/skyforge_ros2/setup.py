@@ -17,6 +17,7 @@ setup(
             "launch/skyforge_px4_camera.launch.py",
         ]),
         (f"share/{package_name}/worlds", ["worlds/skyforge_world.sdf"]),
+        (f"share/{package_name}/config", ["config/skyforge.yaml"]),
     ],
     install_requires=["setuptools"],
     zip_safe=True,

@@ -92,3 +92,5 @@ ros2 launch skyforge_ros2 skyforge_px4_camera.launch.py \
 ```
 
 The PX4 adapter converts PX4 NED/FRD coordinates to ROS ENU/FLU before publishing `/skyforge/uav/pose`.
+
+The nodes use ROS 2 sensor-data QoS for camera, `CameraInfo` and PX4 streams. The default parameter file is installed at `share/skyforge_ros2/config/skyforge.yaml`; override individual values in launch files when connecting different hardware.

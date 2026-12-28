@@ -22,6 +22,7 @@ class SkyForgeSimulationNode:
     def __new__(cls):
         try:
             from rclpy.node import Node
+            from rclpy.qos import qos_profile_sensor_data
             from geometry_msgs.msg import PoseStamped
             from nav_msgs.msg import Path
             from std_msgs.msg import String
@@ -72,7 +73,7 @@ class SkyForgeSimulationNode:
                 self.image_index = 0
                 self.bridge = CvBridge()
                 self.image_sub = self.create_subscription(
-                    Image, "/skyforge/camera/image_raw", self.on_image, 10
+                    Image, "/skyforge/camera/image_raw", self.on_image, qos_profile_sensor_data
                 )
                 self.start_srv = self.create_service(Trigger, "/skyforge/mission/start", self.start_mission)
                 self.stop_srv = self.create_service(Trigger, "/skyforge/mission/stop", self.stop_mission)

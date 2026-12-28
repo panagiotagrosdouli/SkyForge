@@ -24,6 +24,7 @@ class SkyForgeReconstructionNode:
         try:
             from geometry_msgs.msg import PoseStamped
             from rclpy.node import Node
+            from rclpy.qos import qos_profile_sensor_data
             from sensor_msgs.msg import Image
             from sensor_msgs.msg import CameraInfo
             from std_msgs.msg import String
@@ -50,13 +51,13 @@ class SkyForgeReconstructionNode:
                 self.frame_index = 0
                 self.bridge = CvBridge()
                 self.image_sub = self.create_subscription(
-                    Image, "/skyforge/camera/image_raw", self.on_image, 10
+                    Image, "/skyforge/camera/image_raw", self.on_image, qos_profile_sensor_data
                 )
                 self.pose_sub = self.create_subscription(
                     PoseStamped, "/skyforge/uav/pose", self.on_pose, 10
                 )
                 self.camera_info_sub = self.create_subscription(
-                    CameraInfo, "/skyforge/camera/camera_info", self.on_camera_info, 10
+                    CameraInfo, "/skyforge/camera/camera_info", self.on_camera_info, qos_profile_sensor_data
                 )
                 self.status_pub = self.create_publisher(
                     String, "/skyforge/reconstruction/status", 10

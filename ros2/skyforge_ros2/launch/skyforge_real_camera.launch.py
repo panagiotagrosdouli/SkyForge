@@ -3,6 +3,7 @@ from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -21,10 +22,13 @@ def generate_launch_description():
             output="screen",
             parameters=[{
                 "video_device": LaunchConfiguration("device"),
-                "image_size": [LaunchConfiguration("width"), LaunchConfiguration("height")],
+                "image_size": [
+                    ParameterValue(LaunchConfiguration("width"), value_type=int),
+                    ParameterValue(LaunchConfiguration("height"), value_type=int),
+                ],
                 "output_encoding": "rgb8",
                 "camera_info_url": LaunchConfiguration("camera_info_url"),
-                "time_per_frame": [1, LaunchConfiguration("fps")],
+                "time_per_frame": [1, ParameterValue(LaunchConfiguration("fps"), value_type=int)],
             }],
             remappings=[
                 ("image_raw", "/skyforge/camera/image_raw"),

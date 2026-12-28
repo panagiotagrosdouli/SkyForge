@@ -47,3 +47,5 @@ Set `reconstruction_mode:=sfm` to consume calibrated `CameraInfo` intrinsics and
 `skyforge_mavros_camera.launch.py` adds the MAVROS adapter. It bridges `/mavros/local_position/pose` to `/skyforge/uav/pose`, so camera images and real vehicle poses enter the same reconstruction path.
 
 `skyforge_px4_camera.launch.py` provides a native PX4 path from `/fmu/out/vehicle_odometry`. The adapter converts PX4's NED/FRD convention into ROS ENU/FLU before the pose reaches the camera/reconstruction pipeline.
+
+Camera and odometry subscriptions use ROS 2 sensor-data QoS, and package defaults are centralized in `config/skyforge.yaml` for reproducible deployments.
