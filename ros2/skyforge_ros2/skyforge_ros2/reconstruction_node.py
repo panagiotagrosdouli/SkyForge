@@ -24,6 +24,7 @@ class SkyForgeReconstructionNode:
             from rclpy.node import Node
             from sensor_msgs.msg import Image
             from std_msgs.msg import String
+            from cv_bridge import CvBridge
         except ImportError as exc:  # pragma: no cover - requires ROS 2 installation
             raise RuntimeError("ROS 2 reconstruction requires a sourced ROS 2 installation") from exc
 
@@ -41,6 +42,7 @@ class SkyForgeReconstructionNode:
                 self.poses: list[Pose] = []
                 self.last_pose: Pose | None = None
                 self.frame_index = 0
+                self.bridge = CvBridge()
                 self.image_sub = self.create_subscription(
                     Image, "/skyforge/camera/image_raw", self.on_image, 10
                 )
@@ -66,16 +68,14 @@ class SkyForgeReconstructionNode:
                 )
 
             def on_image(self, message):
-                if self.last_pose is None or message.encoding not in {"rgb8", "bgr8"}:
+                if self.last_pose is None:
                     return
-                channels = 3
-                row_width = message.step // channels
-                image = np.frombuffer(message.data, dtype=np.uint8).reshape(
-                    (message.height, row_width, channels)
-                )[:, : message.width, :]
-                if message.encoding == "bgr8":
-                    image = image[:, :, ::-1]
-                image = image.copy()
+                try:
+                    image = self.bridge.imgmsg_to_cv2(message, desired_encoding="rgb8")
+                except Exception as exc:
+                    self.get_logger().warning(f"Could not decode camera frame: {exc}")
+                    return
+                image = np.asarray(image).copy()
                 self.frames.append(image)
                 self.poses.append(self.last_pose)
                 np.save(self.frame_dir / f"frame_{self.frame_index:05d}.npy", image)

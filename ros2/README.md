@@ -57,3 +57,15 @@ The Gazebo launch also starts `gazebo/skyforge_world.sdf`, containing a ground p
 Camera frames are saved as `frame_00000.npy`, `frame_00001.npy`, ... under `outputs/ros2_frames` and can be passed directly to the SkyForge reconstruction commands.
 
 The Gazebo launch also starts `skyforge_reconstruction_node`, which subscribes to the live camera and pose topics and periodically updates `outputs/ros2_reconstruction.ply`. Status is published on `/skyforge/reconstruction/status`.
+
+## Real RGB camera
+
+For a USB or MIPI camera exposed as a V4L2 device:
+
+```bash
+ros2 launch skyforge_ros2 skyforge_real_camera.launch.py \
+  device:=/dev/video0 width:=640 height:=480 fps:=30 \
+  camera_info_url:=file:///absolute/path/camera.yaml
+```
+
+Use `use_sim_pose:=true` for a camera-only test. For a real UAV, leave it false and provide `/skyforge/uav/pose` from the flight controller bridge (PX4, ArduPilot/MAVROS or another ROS2 driver). The reconstruction node requires synchronized camera frames and poses for meaningful 3D geometry.

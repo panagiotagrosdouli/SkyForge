@@ -12,6 +12,7 @@ setup(
         (f"share/{package_name}/launch", [
             "launch/skyforge_simulation.launch.py",
             "launch/skyforge_gazebo.launch.py",
+            "launch/skyforge_real_camera.launch.py",
         ]),
         (f"share/{package_name}/worlds", ["worlds/skyforge_world.sdf"]),
     ],

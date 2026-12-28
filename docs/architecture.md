@@ -39,3 +39,5 @@ The Gazebo launch bridges `/skyforge/camera/image_raw` into ROS 2 and the node s
 `skyforge_reconstruction_node` consumes the live image and pose streams, reconstructs the accumulated frames every N images and writes an updated colored PLY. This is the online version of the same reconstruction backend used by the CLI.
 
 The ROS2 simulation node exposes mission lifecycle services for start, stop and reset. This makes the simulation controllable from ROS2 tooling and gives the system a clear boundary for replacing the kinematic backend with a real flight controller.
+
+For physical RGB capture, `skyforge_real_camera.launch.py` starts `v4l2_camera`, converts frames through `cv_bridge`, and feeds the same online reconstruction node. A real UAV pose topic must be supplied by the flight-controller bridge; camera-only tests may use `use_sim_pose:=true`.

@@ -1,0 +1,49 @@
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+
+def generate_launch_description():
+    return LaunchDescription([
+        DeclareLaunchArgument("device", default_value="/dev/video0"),
+        DeclareLaunchArgument("width", default_value="640"),
+        DeclareLaunchArgument("height", default_value="480"),
+        DeclareLaunchArgument("fps", default_value="30"),
+        DeclareLaunchArgument("camera_info_url", default_value=""),
+        DeclareLaunchArgument("use_sim_pose", default_value="false"),
+        Node(
+            package="v4l2_camera",
+            executable="v4l2_camera_node",
+            name="skyforge_rgb_camera",
+            output="screen",
+            parameters=[{
+                "video_device": LaunchConfiguration("device"),
+                "image_size": [LaunchConfiguration("width"), LaunchConfiguration("height")],
+                "output_encoding": "rgb8",
+                "camera_info_url": LaunchConfiguration("camera_info_url"),
+                "time_per_frame": [1, LaunchConfiguration("fps")],
+            }],
+            remappings=[("image_raw", "/skyforge/camera/image_raw")],
+        ),
+        Node(
+            package="skyforge_ros2",
+            executable="skyforge_sim_node",
+            name="skyforge_simulated_pose",
+            output="screen",
+            condition=IfCondition(LaunchConfiguration("use_sim_pose")),
+            parameters=[{"autostart": True}],
+        ),
+        Node(
+            package="skyforge_ros2",
+            executable="skyforge_reconstruction_node",
+            name="skyforge_online_reconstruction",
+            output="screen",
+            parameters=[{
+                "frame_dir": "outputs/real_camera_frames",
+                "ply_path": "outputs/real_camera_reconstruction.ply",
+                "every_n_frames": 12,
+            }],
+        ),
+    ])

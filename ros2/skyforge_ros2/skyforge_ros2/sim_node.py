@@ -28,6 +28,7 @@ class SkyForgeSimulationNode:
             from sensor_msgs.msg import Image
             from visualization_msgs.msg import Marker
             from std_srvs.srv import Trigger
+            from cv_bridge import CvBridge
         except ImportError as exc:  # pragma: no cover - requires ROS 2 installation
             raise RuntimeError(
                 "ROS 2 integration requires a sourced ROS 2 installation and rosdep dependencies"
@@ -69,6 +70,7 @@ class SkyForgeSimulationNode:
                 self.capture_dir = FilesystemPath(self.get_parameter("capture_dir").value)
                 self.capture_dir.mkdir(parents=True, exist_ok=True)
                 self.image_index = 0
+                self.bridge = CvBridge()
                 self.image_sub = self.create_subscription(
                     Image, "/skyforge/camera/image_raw", self.on_image, 10
                 )
@@ -103,16 +105,12 @@ class SkyForgeSimulationNode:
                 return response
 
             def on_image(self, message):
-                if message.encoding not in {"rgb8", "bgr8"}:
-                    self.get_logger().warning(f"Unsupported camera encoding: {message.encoding}")
+                try:
+                    image = self.bridge.imgmsg_to_cv2(message, desired_encoding="rgb8")
+                except Exception as exc:
+                    self.get_logger().warning(f"Could not decode camera frame: {exc}")
                     return
-                channels = 3
-                row_width = message.step // channels
-                image = np.frombuffer(message.data, dtype=np.uint8).reshape(
-                    (message.height, row_width, channels)
-                )[:, : message.width, :]
-                if message.encoding == "bgr8":
-                    image = image[:, :, ::-1]
+                image = np.asarray(image)
                 np.save(self.capture_dir / f"frame_{self.image_index:05d}.npy", image)
                 self.image_index += 1
 
