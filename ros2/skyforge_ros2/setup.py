@@ -20,6 +20,7 @@ setup(
     entry_points={
         "console_scripts": [
             "skyforge_sim_node = skyforge_ros2.sim_node:main",
+            "skyforge_reconstruction_node = skyforge_ros2.reconstruction_node:main",
         ],
     },
 )

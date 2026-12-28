@@ -39,4 +39,15 @@ def generate_launch_description():
                 "/skyforge/camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image",
             ],
         ),
+        Node(
+            package="skyforge_ros2",
+            executable="skyforge_reconstruction_node",
+            name="skyforge_online_reconstruction",
+            output="screen",
+            parameters=[{
+                "frame_dir": "outputs/ros2_frames",
+                "ply_path": "outputs/ros2_reconstruction.ply",
+                "every_n_frames": 12,
+            }],
+        ),
     ])

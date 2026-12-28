@@ -41,3 +41,5 @@ The node is an adapter around the deterministic simulator, so it remains reprodu
 The Gazebo launch also starts `gazebo/skyforge_world.sdf`, containing a ground plane, a cylindrical target structure, a UAV body and an RGB camera sensor on `/skyforge/camera/image_raw`.
 
 Camera frames are saved as `frame_00000.npy`, `frame_00001.npy`, ... under `outputs/ros2_frames` and can be passed directly to the SkyForge reconstruction commands.
+
+The Gazebo launch also starts `skyforge_reconstruction_node`, which subscribes to the live camera and pose topics and periodically updates `outputs/ros2_reconstruction.ply`. Status is published on `/skyforge/reconstruction/status`.

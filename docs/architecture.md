@@ -35,3 +35,5 @@ The optional package under `ros2/skyforge_ros2` exposes the same flight states a
 The `gazebo/skyforge_world.sdf` world adds a target structure, UAV body and RGB camera sensor. The Gazebo launch file and `docker/ros2-gazebo/Dockerfile` provide a reproducible path to run the scene with ROS 2 Jazzy and Gazebo Sim.
 
 The Gazebo launch bridges `/skyforge/camera/image_raw` into ROS 2 and the node stores incoming `rgb8`/`bgr8` images as NumPy frames. These frames are the handoff between the simulator and the reconstruction pipeline.
+
+`skyforge_reconstruction_node` consumes the live image and pose streams, reconstructs the accumulated frames every N images and writes an updated colored PLY. This is the online version of the same reconstruction backend used by the CLI.
