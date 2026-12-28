@@ -28,6 +28,7 @@ jobs:
         shell: bash
         run: |
           python3 -m pip install --break-system-packages -e .
+          python3 -c "from skyforge.flight import KinematicUAVSimulator; print('SkyForge core import: OK')"
           echo "PYTHONPATH=$GITHUB_WORKSPACE:${PYTHONPATH:-}" >> "$GITHUB_ENV"
           echo "SKYFORGE_SOURCE=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
       - name: Build ROS2 package
