@@ -3,9 +3,15 @@
 from __future__ import annotations
 
 import math
+import os
+import sys
 from pathlib import Path as FilesystemPath
 
 import numpy as np
+
+_skyforge_source = os.environ.get("SKYFORGE_SOURCE")
+if _skyforge_source and _skyforge_source not in sys.path:
+    sys.path.insert(0, _skyforge_source)
 
 from skyforge.config import ExperimentConfig
 from skyforge.flight import KinematicUAVSimulator, SphereObstacle
