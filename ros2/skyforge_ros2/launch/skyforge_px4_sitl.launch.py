@@ -12,6 +12,16 @@ def generate_launch_description():
         LaunchConfiguration("camera_gz_topic"),
         "'",
     ])
+    camera_info_bridge = PythonExpression([
+        "'",
+        LaunchConfiguration("camera_info_gz_topic"),
+        "@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo'",
+    ])
+    camera_info_remap = PythonExpression([
+        "'",
+        LaunchConfiguration("camera_info_gz_topic"),
+        ":=/skyforge/camera/camera_info'",
+    ])
     return LaunchDescription([
         DeclareLaunchArgument("method", default_value="orbit"),
         DeclareLaunchArgument("publish_rate", default_value="20.0"),
@@ -23,6 +33,14 @@ def generate_launch_description():
             ),
         ),
         DeclareLaunchArgument("camera_ros_topic", default_value="/skyforge/camera/image_raw"),
+        DeclareLaunchArgument(
+            "camera_info_gz_topic",
+            default_value=(
+                "/world/default/model/x500_depth_0/link/camera_link/"
+                "sensor/IMX214/camera_info"
+            ),
+        ),
+        DeclareLaunchArgument("reconstruction_mode", default_value="proxy"),
         Node(
             package="skyforge_ros2",
             executable="skyforge_px4_offboard",
@@ -44,5 +62,26 @@ def generate_launch_description():
                 "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
                 camera_bridge,
             ],
+        ),
+        Node(
+            package="ros_gz_bridge",
+            executable="parameter_bridge",
+            name="skyforge_px4_camera_info_bridge",
+            output="screen",
+            parameters=[{"use_sim_time": True}],
+            arguments=[camera_info_bridge, "--ros-args", "-r", camera_info_remap],
+        ),
+        Node(
+            package="skyforge_ros2",
+            executable="skyforge_reconstruction_node",
+            name="skyforge_px4_reconstruction",
+            output="screen",
+            parameters=[{
+                "frame_dir": "outputs/px4_frames",
+                "ply_path": "outputs/px4_reconstruction.ply",
+                "every_n_frames": 12,
+                "reconstruction_mode": LaunchConfiguration("reconstruction_mode"),
+                "use_sim_time": True,
+            }],
         ),
     ])

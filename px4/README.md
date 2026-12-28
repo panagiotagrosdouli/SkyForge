@@ -31,7 +31,7 @@ The offboard node publishes:
 - `/fmu/in/trajectory_setpoint`
 - `/fmu/in/vehicle_command`
 
-It consumes PX4 local position and republishes the vehicle pose to `/skyforge/uav/pose` in ROS ENU coordinates. The camera bridge maps the Gazebo RGB image to `/skyforge/camera/image_raw`.
+It consumes PX4 local position and republishes the vehicle pose to `/skyforge/uav/pose` in ROS ENU coordinates. The camera bridge maps the Gazebo RGB image to `/skyforge/camera/image_raw`, maps `CameraInfo` to `/skyforge/camera/camera_info`, and starts the online reconstruction node.
 
 Check the actual camera topic before launching if the model version uses a different name:
 
