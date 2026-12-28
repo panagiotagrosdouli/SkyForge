@@ -82,11 +82,10 @@ report.py       optional matplotlib report generation
 
 ## Extension roadmap
 
-1. Add a calibrated camera model and replace `reconstruct_proxy` with Open3D or COLMAP.
-2. Implement a simulator adapter with the `render`/`capture` contract used by `SyntheticSimulator`.
-3. Add collision checking against a scene occupancy map.
-4. Add next-best-view and information-gain planning.
-5. Add ROS 2 nodes and hardware-in-the-loop tests only after simulation tests are stable.
+1. Replace `reconstruct_proxy` with calibrated Open3D/COLMAP experiments and report reconstruction error against ground truth.
+2. Connect depth/LiDAR sensor data to a 3-D occupancy map and replace the spherical avoidance baseline with a replanning controller.
+3. Add next-best-view and information-gain planning on top of the existing orbit/lawnmower comparison.
+4. Add hardware-in-the-loop tests and real-camera calibration validation.
 
 ## Reproducibility
 
