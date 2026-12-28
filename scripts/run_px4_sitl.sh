@@ -14,6 +14,8 @@ VIDEO_PATH="${VIDEO_PATH:-outputs/px4_camera.mp4}"
 RECONSTRUCTION_MODE="${RECONSTRUCTION_MODE:-proxy}"
 PX4_TARGET="${PX4_TARGET:-gz_x500_depth}"
 STARTUP_DELAY="${STARTUP_DELAY:-8}"
+CAMERA_GZ_TOPIC="${CAMERA_GZ_TOPIC:-}"
+CAMERA_INFO_GZ_TOPIC="${CAMERA_INFO_GZ_TOPIC:-}"
 
 px4_pid=""
 agent_pid=""
@@ -75,9 +77,27 @@ px4_pid=$!
 echo "[SkyForge] Waiting ${STARTUP_DELAY}s for Gazebo/PX4 startup"
 sleep "${STARTUP_DELAY}"
 
+if [[ -z "${CAMERA_GZ_TOPIC}" ]] && command -v gz >/dev/null 2>&1; then
+  CAMERA_GZ_TOPIC="$(gz topic -l 2>/dev/null | grep -E '/IMX214/image$|/camera/image$' | head -n 1 || true)"
+fi
+if [[ -z "${CAMERA_INFO_GZ_TOPIC}" && -n "${CAMERA_GZ_TOPIC}" ]]; then
+  CAMERA_INFO_GZ_TOPIC="${CAMERA_GZ_TOPIC%/image}/camera_info"
+fi
+if [[ -n "${CAMERA_GZ_TOPIC}" ]]; then
+  echo "[SkyForge] Using Gazebo RGB topic: ${CAMERA_GZ_TOPIC}"
+fi
+if [[ -n "${CAMERA_INFO_GZ_TOPIC}" ]]; then
+  echo "[SkyForge] Using Gazebo CameraInfo topic: ${CAMERA_INFO_GZ_TOPIC}"
+fi
+
 echo "[SkyForge] Starting SkyForge offboard mission (${METHOD})"
+launch_args=(
+  "method:=${METHOD}"
+  "reconstruction_mode:=${RECONSTRUCTION_MODE}"
+  "record_video:=${RECORD_VIDEO}"
+  "video_path:=${VIDEO_PATH}"
+)
+[[ -n "${CAMERA_GZ_TOPIC}" ]] && launch_args+=("camera_gz_topic:=${CAMERA_GZ_TOPIC}")
+[[ -n "${CAMERA_INFO_GZ_TOPIC}" ]] && launch_args+=("camera_info_gz_topic:=${CAMERA_INFO_GZ_TOPIC}")
 ros2 launch skyforge_ros2 skyforge_px4_sitl.launch.py \
-  method:="${METHOD}" \
-  reconstruction_mode:="${RECONSTRUCTION_MODE}" \
-  record_video:="${RECORD_VIDEO}" \
-  video_path:="${VIDEO_PATH}"
+  "${launch_args[@]}"
