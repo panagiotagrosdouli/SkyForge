@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from pathlib import Path
+from pathlib import Path as FilesystemPath
 
 import numpy as np
 
@@ -63,7 +63,7 @@ class SkyForgeSimulationNode:
                 self.path_pub = self.create_publisher(Path, "/skyforge/uav/path", 10)
                 self.status_pub = self.create_publisher(String, "/skyforge/uav/status", 10)
                 self.marker_pub = self.create_publisher(Marker, "/skyforge/structure", 10)
-                self.capture_dir = Path(self.get_parameter("capture_dir").value)
+                self.capture_dir = FilesystemPath(self.get_parameter("capture_dir").value)
                 self.capture_dir.mkdir(parents=True, exist_ok=True)
                 self.image_index = 0
                 self.image_sub = self.create_subscription(
