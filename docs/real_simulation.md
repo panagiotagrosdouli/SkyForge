@@ -57,7 +57,9 @@ The runner starts `MicroXRCEAgent`, launches
 `make px4_sitl gz_x500_depth`, waits for Gazebo and starts
 `skyforge_px4_sitl.launch.py`. It auto-detects the common Gazebo RGB and
 CameraInfo topics; custom topic names can be forced with `CAMERA_GZ_TOPIC` and
-`CAMERA_INFO_GZ_TOPIC`. The default run records:
+`CAMERA_INFO_GZ_TOPIC`. The launch also spawns the real static
+`target_structure.sdf` model into Gazebo, including visual and collision geometry.
+The default run records:
 
 - Gazebo RGB frames under `outputs/px4_frames/`;
 - a live MP4 at `outputs/px4_camera.mp4`;
