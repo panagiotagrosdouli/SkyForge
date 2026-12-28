@@ -2,6 +2,15 @@
 
 SkyForge is a reproducible baseline for UAV viewpoint planning, synthetic RGB data collection and colored point-cloud reconstruction. It is intentionally simulator-independent: the baseline runs on a normal Python installation and provides clear extension points for ROS 2, Gazebo, AirSim, Isaac Sim, Open3D or COLMAP.
 
+## Simulation preview
+
+[![SkyForge ROS2/Gazebo simulation preview](https://raw.githubusercontent.com/panagiotagrosdouli/SkyForge/main/docs/demo/skyforge_intro_demo_preview.gif)](docs/demo/skyforge_intro_demo.mp4)
+
+[▶ Open the full MP4 demo](docs/demo/skyforge_intro_demo.mp4)
+
+> The preview is a reproducible software-rendered baseline. A live PX4/Gazebo
+> recording is produced by `scripts/run_px4_sitl.sh` on the real ROS2 runtime.
+
 ## Demo video
 
 Generate the MP4 with a short project intro followed by the RGB survey and
