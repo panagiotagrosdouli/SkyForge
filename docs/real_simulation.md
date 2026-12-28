@@ -55,7 +55,9 @@ PX4_MSGS_BRANCH=release/1.15 ./scripts/setup_px4_ros2_ws.sh
 
 The runner starts `MicroXRCEAgent`, launches
 `make px4_sitl gz_x500_depth`, waits for Gazebo and starts
-`skyforge_px4_sitl.launch.py`. The default run records:
+`skyforge_px4_sitl.launch.py`. It auto-detects the common Gazebo RGB and
+CameraInfo topics; custom topic names can be forced with `CAMERA_GZ_TOPIC` and
+`CAMERA_INFO_GZ_TOPIC`. The default run records:
 
 - Gazebo RGB frames under `outputs/px4_frames/`;
 - a live MP4 at `outputs/px4_camera.mp4`;
