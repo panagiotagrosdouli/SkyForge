@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -Eeuo pipefail
+set -Eeo pipefail
 
 # Start the real PX4 SITL + Gazebo + Micro XRCE-DDS + SkyForge ROS 2 profile.
 # Refuse to start when the required runtime is missing.
