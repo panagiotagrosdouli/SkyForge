@@ -10,6 +10,7 @@ import numpy as np
 from .camera import CameraModel
 from .config import ExperimentConfig, Vec3
 from .experiment import run_experiment
+from .flight import KinematicUAVSimulator, SphereObstacle, write_telemetry_csv
 from .io import write_poses_csv
 from .planning import plan_lawnmower, plan_orbit
 from .reconstruction import reconstruct_proxy, write_ply
@@ -33,6 +34,10 @@ def main() -> None:
     reconstruct.add_argument("frames", help="directory containing frame_*.npy")
     reconstruct.add_argument("--mode", choices=["proxy", "sfm"], default="proxy")
     reconstruct.add_argument("--output", default="outputs/reconstruction.ply")
+    simulate = sub.add_parser("simulate", help="fly a planned trajectory and save telemetry/frames")
+    simulate.add_argument("--method", choices=["orbit", "lawnmower"], default="orbit")
+    simulate.add_argument("--output", default="outputs/simulation")
+    simulate.add_argument("--speed", type=float, default=2.0)
     args = parser.parse_args()
     if args.command == "experiment":
         config = ExperimentConfig.load(args.config) if args.config else ExperimentConfig()
@@ -52,7 +57,7 @@ def main() -> None:
         print(write_poses_csv(poses, args.output))
     elif args.command == "report":
         print(create_report(args.results, args.output))
-    else:
+    elif args.command == "reconstruct":
         paths = sorted(Path(args.frames).glob("frame_*.npy"))
         frames = [np.load(path) for path in paths]
         if args.mode == "proxy":
@@ -61,6 +66,26 @@ def main() -> None:
         else:
             cloud = reconstruct_sfm(frames, CameraModel())
         print(write_ply(cloud, args.output))
+    else:
+        config = ExperimentConfig()
+        waypoints = (
+            plan_orbit(config.structure_center, config.orbit_radius, config.orbit_altitude, config.orbit_views)
+            if args.method == "orbit"
+            else plan_lawnmower(config.scene_size, config.lawnmower_altitude, config.lawnmower_spacing)
+        )
+        output = Path(args.output)
+        result = KinematicUAVSimulator(
+            max_speed=args.speed,
+            obstacles=[SphereObstacle(config.structure_center, config.structure_radius)],
+        ).run(waypoints)
+        write_telemetry_csv(result, output / "telemetry.csv")
+        print(json.dumps({
+            "completed": result.completed,
+            "collision": result.collision,
+            "steps": len(result.states),
+            "duration": result.duration,
+            "telemetry": str(output / "telemetry.csv"),
+        }, indent=2))
 
 
 if __name__ == "__main__":

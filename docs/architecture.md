@@ -3,10 +3,10 @@
 SkyForge is organized around a backend-independent data flow:
 
 ```text
-configuration -> planner -> capture backend -> RGB frames -> reconstruction backend -> metrics/report
+configuration -> planner -> flight simulator -> RGB frames -> reconstruction backend -> metrics/report
 ```
 
-The default capture backend is `SyntheticSimulator`. A ROS 2, AirSim or Isaac Sim backend can implement the same `render`/`capture` contract in `simulation.py` without changing the experiment runner. The default reconstruction backend is deterministic and dependency-light; `skyforge.sfm.reconstruct_sfm` provides an optional RGB-only OpenCV two-view baseline.
+The default flight backend is `KinematicUAVSimulator`, which follows waypoints with bounded speed and checks spherical collisions. The default capture backend is `SyntheticSimulator`. A ROS 2, AirSim or Isaac Sim backend can replace the flight/capture backend without changing the experiment runner. The default reconstruction backend is deterministic and dependency-light; `skyforge.sfm.reconstruct_sfm` provides an optional RGB-only OpenCV two-view baseline.
 
 ## Coordinate and evaluation assumptions
 

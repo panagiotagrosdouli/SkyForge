@@ -5,6 +5,7 @@ SkyForge is a reproducible baseline for UAV viewpoint planning, synthetic RGB da
 ## What is included
 
 - deterministic orbit and lawnmower viewpoint planners;
+- waypoint-following kinematic UAV simulation with telemetry and collision detection;
 - a lightweight synthetic scene renderer for RGB frames;
 - a baseline colored point-cloud reconstruction and ASCII PLY export;
 - trajectory and reconstruction metrics;
@@ -26,6 +27,7 @@ skyforge experiment --output outputs/baseline
 skyforge plan --method orbit --output outputs/orbit/poses.csv
 skyforge reconstruct outputs/baseline/orbit/frames --mode proxy --output outputs/orbit.ply
 skyforge report outputs/baseline/results.json --output outputs/baseline/report.png
+skyforge simulate --method orbit --output outputs/simulation
 ```
 
 The experiment writes `results.json`, `metrics.csv`, captured `.npy` RGB frames and `orbit.ply`/`lawnmower.ply` under the selected output directory.
@@ -36,6 +38,7 @@ The experiment writes `results.json`, `metrics.csv`, captured `.npy` RGB frames 
 config.py       typed experiment configuration and poses
 planning.py     deterministic trajectory generation
 simulation.py   simulator-independent RGB baseline
+flight.py       waypoint following, dynamics loop and collision checks
 reconstruction.py  point-cloud baseline and PLY export
 metrics.py      trajectory and point-cloud evaluation
 experiment.py   reproducible end-to-end comparison
