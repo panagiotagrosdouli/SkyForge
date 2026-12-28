@@ -3,9 +3,14 @@ from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
+from ament_index_python.packages import get_package_share_directory
+from pathlib import Path
 
 
 def generate_launch_description():
+    target_model = str(
+        Path(get_package_share_directory("skyforge_ros2")) / "models" / "target_structure.sdf"
+    )
     camera_bridge = PythonExpression([
         "'",
         LaunchConfiguration("camera_ros_topic"),
@@ -44,6 +49,8 @@ def generate_launch_description():
         DeclareLaunchArgument("reconstruction_mode", default_value="proxy"),
         DeclareLaunchArgument("record_video", default_value="false"),
         DeclareLaunchArgument("video_path", default_value="outputs/px4_camera.mp4"),
+        DeclareLaunchArgument("gazebo_world", default_value="default"),
+        DeclareLaunchArgument("spawn_target", default_value="true"),
         Node(
             package="skyforge_ros2",
             executable="skyforge_px4_offboard",
@@ -73,6 +80,21 @@ def generate_launch_description():
             output="screen",
             parameters=[{"use_sim_time": True}],
             arguments=[camera_info_bridge, "--ros-args", "-r", camera_info_remap],
+        ),
+        Node(
+            package="ros_gz_sim",
+            executable="create",
+            name="skyforge_px4_target_structure",
+            output="screen",
+            condition=IfCondition(LaunchConfiguration("spawn_target")),
+            arguments=[
+                "-world", LaunchConfiguration("gazebo_world"),
+                "-file", target_model,
+                "-name", "skyforge_target_structure",
+                "-x", "0.0",
+                "-y", "0.0",
+                "-z", "0.0",
+            ],
         ),
         Node(
             package="skyforge_ros2",
