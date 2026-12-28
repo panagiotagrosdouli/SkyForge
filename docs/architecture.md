@@ -33,3 +33,5 @@ The default flight backend is `KinematicUAVSimulator`, which follows waypoints w
 The optional package under `ros2/skyforge_ros2` exposes the same flight states as ROS 2 topics for RViz2. The node publishes the current pose, accumulated path, human-readable status and a structure marker. This keeps the core simulation deterministic while giving the project a real ROS 2 execution surface.
 
 The `gazebo/skyforge_world.sdf` world adds a target structure, UAV body and RGB camera sensor. The Gazebo launch file and `docker/ros2-gazebo/Dockerfile` provide a reproducible path to run the scene with ROS 2 Jazzy and Gazebo Sim.
+
+The Gazebo launch bridges `/skyforge/camera/image_raw` into ROS 2 and the node stores incoming `rgb8`/`bgr8` images as NumPy frames. These frames are the handoff between the simulator and the reconstruction pipeline.

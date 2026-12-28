@@ -9,6 +9,7 @@ SkyForge is a reproducible baseline for UAV viewpoint planning, synthetic RGB da
 - 3D MP4 flight-video rendering with planned/actual trajectory and camera axis;
 - optional ROS 2 node and RViz2 topics for the same simulation;
 - Gazebo Sim world with target structure, UAV body and RGB camera sensor;
+- Gazebo-to-ROS2 RGB image bridge with `.npy` frame capture;
 - a lightweight synthetic scene renderer for RGB frames;
 - a baseline colored point-cloud reconstruction and ASCII PLY export;
 - trajectory and reconstruction metrics;

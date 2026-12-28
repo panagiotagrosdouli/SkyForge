@@ -26,6 +26,17 @@ def generate_launch_description():
             parameters=[{
                 "method": LaunchConfiguration("method"),
                 "speed": LaunchConfiguration("speed"),
+                "capture_dir": "outputs/ros2_frames",
             }],
+        ),
+        Node(
+            package="ros_gz_bridge",
+            executable="parameter_bridge",
+            name="skyforge_camera_bridge",
+            output="screen",
+            arguments=[
+                "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
+                "/skyforge/camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image",
+            ],
         ),
     ])

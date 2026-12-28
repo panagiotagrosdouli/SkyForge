@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
+
+import numpy as np
 
 from skyforge.config import ExperimentConfig
 from skyforge.flight import KinematicUAVSimulator, SphereObstacle
@@ -22,6 +25,7 @@ class SkyForgeSimulationNode:
             from geometry_msgs.msg import PoseStamped
             from nav_msgs.msg import Path
             from std_msgs.msg import String
+            from sensor_msgs.msg import Image
             from visualization_msgs.msg import Marker
         except ImportError as exc:  # pragma: no cover - requires ROS 2 installation
             raise RuntimeError(
@@ -34,6 +38,7 @@ class SkyForgeSimulationNode:
                 self.declare_parameter("method", "orbit")
                 self.declare_parameter("speed", 2.0)
                 self.declare_parameter("publish_rate", 20.0)
+                self.declare_parameter("capture_dir", "outputs/ros2_frames")
                 config = ExperimentConfig()
                 method = self.get_parameter("method").get_parameter_value().string_value
                 speed = self.get_parameter("speed").get_parameter_value().double_value
@@ -58,9 +63,29 @@ class SkyForgeSimulationNode:
                 self.path_pub = self.create_publisher(Path, "/skyforge/uav/path", 10)
                 self.status_pub = self.create_publisher(String, "/skyforge/uav/status", 10)
                 self.marker_pub = self.create_publisher(Marker, "/skyforge/structure", 10)
+                self.capture_dir = Path(self.get_parameter("capture_dir").value)
+                self.capture_dir.mkdir(parents=True, exist_ok=True)
+                self.image_index = 0
+                self.image_sub = self.create_subscription(
+                    Image, "/skyforge/camera/image_raw", self.on_image, 10
+                )
                 period = 1.0 / max(self.get_parameter("publish_rate").value, 1.0)
                 self.timer = self.create_timer(period, self.tick)
                 self.get_logger().info(f"SkyForge ROS2 simulation started: {method}")
+
+            def on_image(self, message):
+                if message.encoding not in {"rgb8", "bgr8"}:
+                    self.get_logger().warning(f"Unsupported camera encoding: {message.encoding}")
+                    return
+                channels = 3
+                row_width = message.step // channels
+                image = np.frombuffer(message.data, dtype=np.uint8).reshape(
+                    (message.height, row_width, channels)
+                )[:, : message.width, :]
+                if message.encoding == "bgr8":
+                    image = image[:, :, ::-1]
+                np.save(self.capture_dir / f"frame_{self.image_index:05d}.npy", image)
+                self.image_index += 1
 
             def _header(self, message):
                 message.header.stamp = self.get_clock().now().to_msg()

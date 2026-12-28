@@ -16,6 +16,7 @@ def generate_launch_description():
             parameters=[{
                 "method": LaunchConfiguration("method"),
                 "speed": LaunchConfiguration("speed"),
+                "capture_dir": "outputs/ros2_frames",
             }],
         ),
     ])

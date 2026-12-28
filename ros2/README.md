@@ -32,9 +32,12 @@ Available topics:
 - `/skyforge/uav/path` (`nav_msgs/Path`)
 - `/skyforge/uav/status` (`std_msgs/String`)
 - `/skyforge/structure` (`visualization_msgs/Marker`)
+- `/skyforge/camera/image_raw` (`sensor_msgs/Image`, bridged from Gazebo)
 
 Open RViz2, set the fixed frame to `world`, and add `Path`, `Pose`, and `Marker` displays.
 
 The node is an adapter around the deterministic simulator, so it remains reproducible and does not require flight hardware.
 
 The Gazebo launch also starts `gazebo/skyforge_world.sdf`, containing a ground plane, a cylindrical target structure, a UAV body and an RGB camera sensor on `/skyforge/camera/image_raw`.
+
+Camera frames are saved as `frame_00000.npy`, `frame_00001.npy`, ... under `outputs/ros2_frames` and can be passed directly to the SkyForge reconstruction commands.
