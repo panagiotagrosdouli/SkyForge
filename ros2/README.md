@@ -1,0 +1,35 @@
+# SkyForge ROS 2 integration
+
+This package streams the existing SkyForge kinematic simulation into ROS 2 topics that can be visualized in RViz2.
+
+## Build
+
+From a sourced ROS 2 workspace:
+
+```bash
+cd ~/ros2_ws/src
+ln -s /path/to/SkyForge/ros2/skyforge_ros2 .
+cd ~/ros2_ws
+source /opt/ros/$ROS_DISTRO/setup.bash
+pip install -e /path/to/SkyForge
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install
+source install/setup.bash
+```
+
+## Run
+
+```bash
+ros2 launch skyforge_ros2 skyforge_simulation.launch.py method:=orbit speed:=2.0
+```
+
+Available topics:
+
+- `/skyforge/uav/pose` (`geometry_msgs/PoseStamped`)
+- `/skyforge/uav/path` (`nav_msgs/Path`)
+- `/skyforge/uav/status` (`std_msgs/String`)
+- `/skyforge/structure` (`visualization_msgs/Marker`)
+
+Open RViz2, set the fixed frame to `world`, and add `Path`, `Pose`, and `Marker` displays.
+
+The node is an adapter around the deterministic simulator, so it remains reproducible and does not require flight hardware.

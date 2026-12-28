@@ -27,3 +27,7 @@ The default flight backend is `KinematicUAVSimulator`, which follows waypoints w
 ## Video simulation
 
 `skyforge video` renders the same kinematic flight result used by the experiment runner. The MP4 shows the planned trajectory, actual UAV path, structure proxy, UAV marker, camera axis, waypoint progress, time and collision status. It is a visual software-in-the-loop layer; connecting the same telemetry contract to ROS 2/Gazebo or Isaac Sim is the next backend replacement step.
+
+## ROS 2 integration
+
+The optional package under `ros2/skyforge_ros2` exposes the same flight states as ROS 2 topics for RViz2. The node publishes the current pose, accumulated path, human-readable status and a structure marker. This keeps the core simulation deterministic while giving the project a real ROS 2 execution surface.

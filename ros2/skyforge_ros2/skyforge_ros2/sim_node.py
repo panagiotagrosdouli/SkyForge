@@ -1,0 +1,126 @@
+"""ROS 2 node that streams the SkyForge kinematic flight into RViz-compatible topics."""
+
+from __future__ import annotations
+
+import math
+
+from skyforge.config import ExperimentConfig, Pose
+from skyforge.flight import KinematicUAVSimulator, SphereObstacle
+from skyforge.planning import plan_lawnmower, plan_orbit
+
+
+def _quaternion_from_yaw(yaw: float) -> tuple[float, float, float, float]:
+    return 0.0, 0.0, math.sin(yaw / 2.0), math.cos(yaw / 2.0)
+
+
+class SkyForgeSimulationNode:
+    """ROS 2 implementation is imported lazily so the main package stays ROS-free."""
+
+    def __new__(cls):
+        try:
+            import rclpy
+            from rclpy.node import Node
+            from geometry_msgs.msg import PoseStamped
+            from nav_msgs.msg import Path
+            from std_msgs.msg import String
+            from visualization_msgs.msg import Marker
+        except ImportError as exc:  # pragma: no cover - requires ROS 2 installation
+            raise RuntimeError(
+                "ROS 2 integration requires a sourced ROS 2 installation and rosdep dependencies"
+            ) from exc
+
+        class _Node(Node):
+            def __init__(self):
+                super().__init__("skyforge_simulation")
+                self.declare_parameter("method", "orbit")
+                self.declare_parameter("speed", 2.0)
+                self.declare_parameter("publish_rate", 20.0)
+                config = ExperimentConfig()
+                method = self.get_parameter("method").get_parameter_value().string_value
+                speed = self.get_parameter("speed").get_parameter_value().double_value
+                if method == "lawnmower":
+                    waypoints = plan_lawnmower(
+                        config.scene_size, config.lawnmower_altitude, config.lawnmower_spacing
+                    )
+                else:
+                    waypoints = plan_orbit(
+                        config.structure_center,
+                        config.orbit_radius,
+                        config.orbit_altitude,
+                        config.orbit_views,
+                    )
+                self.states = KinematicUAVSimulator(
+                    max_speed=speed,
+                    obstacles=[SphereObstacle(config.structure_center, config.structure_radius)],
+                ).run(waypoints).states
+                self.index = 0
+                self.path = Path()
+                self.pose_pub = self.create_publisher(PoseStamped, "/skyforge/uav/pose", 10)
+                self.path_pub = self.create_publisher(Path, "/skyforge/uav/path", 10)
+                self.status_pub = self.create_publisher(String, "/skyforge/uav/status", 10)
+                self.marker_pub = self.create_publisher(Marker, "/skyforge/structure", 10)
+                period = 1.0 / max(self.get_parameter("publish_rate").value, 1.0)
+                self.timer = self.create_timer(period, self.tick)
+                self.get_logger().info(f"SkyForge ROS2 simulation started: {method}")
+
+            def _header(self, message):
+                message.header.stamp = self.get_clock().now().to_msg()
+                message.header.frame_id = "world"
+                return message
+
+            def tick(self):
+                if not self.states:
+                    return
+                state = self.states[min(self.index, len(self.states) - 1)]
+                pose = PoseStamped()
+                self._header(pose)
+                pose.pose.position.x = state.pose.position.x
+                pose.pose.position.y = state.pose.position.y
+                pose.pose.position.z = state.pose.position.z
+                qx, qy, qz, qw = _quaternion_from_yaw(state.pose.yaw)
+                pose.pose.orientation.x = qx
+                pose.pose.orientation.y = qy
+                pose.pose.orientation.z = qz
+                pose.pose.orientation.w = qw
+                self.pose_pub.publish(pose)
+                self.path.header = pose.header
+                self.path.poses.append(pose)
+                self.path_pub.publish(self.path)
+                status = String()
+                status.data = (
+                    f"step={state.step} time={state.time:.2f} waypoint={state.target_index} "
+                    f"collision={state.collision} reached={state.reached_target}"
+                )
+                self.status_pub.publish(status)
+                marker = Marker()
+                self._header(marker)
+                marker.ns = "skyforge"
+                marker.id = 1
+                marker.type = Marker.SPHERE
+                marker.action = Marker.ADD
+                marker.pose.position.x = 0.0
+                marker.pose.position.y = 0.0
+                marker.pose.position.z = 3.0
+                marker.scale.x = marker.scale.y = marker.scale.z = 5.0
+                marker.color.r = 0.9
+                marker.color.g = 0.25
+                marker.color.b = 0.15
+                marker.color.a = 0.45
+                self.marker_pub.publish(marker)
+                self.index += 1
+
+        return _Node()
+
+
+def main(args=None):
+    import rclpy
+
+    rclpy.init(args=args)
+    node = SkyForgeSimulationNode()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()

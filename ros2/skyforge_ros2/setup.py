@@ -1,0 +1,21 @@
+from setuptools import setup
+
+package_name = "skyforge_ros2"
+
+setup(
+    name=package_name,
+    version="0.1.0",
+    packages=[package_name],
+    data_files=[
+        ("share/ament_index/resource_index/packages", ["resource/skyforge_ros2"]),
+        (f"share/{package_name}", ["package.xml"]),
+        (f"share/{package_name}/launch", ["launch/skyforge_simulation.launch.py"]),
+    ],
+    install_requires=["setuptools"],
+    zip_safe=True,
+    entry_points={
+        "console_scripts": [
+            "skyforge_sim_node = skyforge_ros2.sim_node:main",
+        ],
+    },
+)

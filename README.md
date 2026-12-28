@@ -7,6 +7,7 @@ SkyForge is a reproducible baseline for UAV viewpoint planning, synthetic RGB da
 - deterministic orbit and lawnmower viewpoint planners;
 - waypoint-following kinematic UAV simulation with telemetry and collision detection;
 - 3D MP4 flight-video rendering with planned/actual trajectory and camera axis;
+- optional ROS 2 node and RViz2 topics for the same simulation;
 - a lightweight synthetic scene renderer for RGB frames;
 - a baseline colored point-cloud reconstruction and ASCII PLY export;
 - trajectory and reconstruction metrics;
@@ -30,6 +31,9 @@ skyforge reconstruct outputs/baseline/orbit/frames --mode proxy --output outputs
 skyforge report outputs/baseline/results.json --output outputs/baseline/report.png
 skyforge simulate --method orbit --output outputs/simulation
 skyforge video --method orbit --output outputs/videos/orbit_simulation.mp4
+
+# ROS 2 / RViz2 (from a sourced ROS 2 workspace)
+ros2 launch skyforge_ros2 skyforge_simulation.launch.py method:=orbit
 ```
 
 The experiment writes `results.json`, `metrics.csv`, captured `.npy` RGB frames and `orbit.ply`/`lawnmower.ply` under the selected output directory.
