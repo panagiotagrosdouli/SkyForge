@@ -31,6 +31,7 @@ setup(
             "skyforge_pose_bridge = skyforge_ros2.pose_bridge_node:main",
             "skyforge_px4_pose_bridge = skyforge_ros2.px4_pose_bridge_node:main",
             "skyforge_px4_offboard = skyforge_ros2.px4_offboard_node:main",
+            "skyforge_rgb_video = skyforge_ros2.rgb_video_node:main",
         ],
     },
 )

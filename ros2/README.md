@@ -121,6 +121,13 @@ MicroXRCEAgent udp4 -p 8888
 ros2 launch skyforge_ros2 skyforge_px4_sitl.launch.py method:=orbit
 ```
 
+Record the live Gazebo RGB stream to MP4 while the mission runs:
+
+```bash
+ros2 launch skyforge_ros2 skyforge_px4_sitl.launch.py \
+  method:=orbit record_video:=true video_path:=outputs/px4_camera.mp4
+```
+
 The node publishes PX4 `OffboardControlMode`, `TrajectorySetpoint` and `VehicleCommand` messages in NED coordinates, while the pose bridge converts PX4 odometry back to ROS ENU. The camera topic is configurable because PX4 model/topic names can differ:
 
 ```bash

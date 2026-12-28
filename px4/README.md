@@ -25,6 +25,13 @@ source ~/ros2_px4_ws/install/setup.bash
 ros2 launch skyforge_ros2 skyforge_px4_sitl.launch.py method:=orbit
 ```
 
+To record the real bridged RGB stream as MP4:
+
+```bash
+ros2 launch skyforge_ros2 skyforge_px4_sitl.launch.py \
+  method:=orbit record_video:=true video_path:=outputs/px4_camera.mp4
+```
+
 The offboard node publishes:
 
 - `/fmu/in/offboard_control_mode`

@@ -1,5 +1,6 @@
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
@@ -41,6 +42,8 @@ def generate_launch_description():
             ),
         ),
         DeclareLaunchArgument("reconstruction_mode", default_value="proxy"),
+        DeclareLaunchArgument("record_video", default_value="false"),
+        DeclareLaunchArgument("video_path", default_value="outputs/px4_camera.mp4"),
         Node(
             package="skyforge_ros2",
             executable="skyforge_px4_offboard",
@@ -81,6 +84,19 @@ def generate_launch_description():
                 "ply_path": "outputs/px4_reconstruction.ply",
                 "every_n_frames": 12,
                 "reconstruction_mode": LaunchConfiguration("reconstruction_mode"),
+                "use_sim_time": True,
+            }],
+        ),
+        Node(
+            package="skyforge_ros2",
+            executable="skyforge_rgb_video",
+            name="skyforge_px4_rgb_video_recorder",
+            output="screen",
+            condition=IfCondition(LaunchConfiguration("record_video")),
+            parameters=[{
+                "image_topic": "/skyforge/camera/image_raw",
+                "output_path": LaunchConfiguration("video_path"),
+                "fps": 20.0,
                 "use_sim_time": True,
             }],
         ),

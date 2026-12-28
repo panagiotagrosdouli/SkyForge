@@ -17,6 +17,8 @@ def generate_launch_description():
         DeclareLaunchArgument("speed", default_value="2.0"),
         DeclareLaunchArgument("reconstruction_mode", default_value="proxy"),
         DeclareLaunchArgument("headless", default_value="false"),
+        DeclareLaunchArgument("record_video", default_value="false"),
+        DeclareLaunchArgument("video_path", default_value="outputs/skyforge_gazebo_camera.mp4"),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(str(gazebo_launch)),
             launch_arguments={"gz_args": ["-r ", world]}.items(),
@@ -66,6 +68,19 @@ def generate_launch_description():
                 "ply_path": "outputs/ros2_reconstruction.ply",
                 "every_n_frames": 12,
                 "reconstruction_mode": LaunchConfiguration("reconstruction_mode"),
+                "use_sim_time": True,
+            }],
+        ),
+        Node(
+            package="skyforge_ros2",
+            executable="skyforge_rgb_video",
+            name="skyforge_rgb_video_recorder",
+            output="screen",
+            condition=IfCondition(LaunchConfiguration("record_video")),
+            parameters=[{
+                "image_topic": "/skyforge/camera/image_raw",
+                "output_path": LaunchConfiguration("video_path"),
+                "fps": 20.0,
                 "use_sim_time": True,
             }],
         ),
