@@ -15,7 +15,7 @@ if _skyforge_source and _skyforge_source not in sys.path:
 
 from skyforge.config import ExperimentConfig  # noqa: E402
 from skyforge.flight import KinematicUAVSimulator, SphereObstacle  # noqa: E402
-from skyforge.planning import plan_lawnmower, plan_orbit  # noqa: E402
+from skyforge.planning import avoid_spherical_obstacles, plan_lawnmower, plan_orbit  # noqa: E402
 
 
 def _quaternion_from_yaw(yaw: float) -> tuple[float, float, float, float]:
@@ -54,6 +54,7 @@ class SkyForgeSimulationNode:
                 self.declare_parameter("gazebo_service", "/world/skyforge_world/set_pose")
                 self.declare_parameter("gazebo_entity_name", "skyforge_uav")
                 self.declare_parameter("camera_look_at_target", False)
+                self.declare_parameter("avoid_obstacles", False)
                 config = ExperimentConfig()
                 method = self.get_parameter("method").get_parameter_value().string_value
                 speed = self.get_parameter("speed").get_parameter_value().double_value
@@ -68,9 +69,12 @@ class SkyForgeSimulationNode:
                         config.orbit_altitude,
                         config.orbit_views,
                     )
+                obstacles = [SphereObstacle(config.structure_center, config.structure_radius)]
+                if bool(self.get_parameter("avoid_obstacles").value):
+                    waypoints = avoid_spherical_obstacles(waypoints, obstacles)
                 self.states = KinematicUAVSimulator(
                     max_speed=speed,
-                    obstacles=[SphereObstacle(config.structure_center, config.structure_radius)],
+                    obstacles=obstacles,
                 ).run(waypoints).states
                 self.index = 0
                 self.running = bool(self.get_parameter("autostart").value)

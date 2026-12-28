@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+# Start the real PX4 SITL + Gazebo + Micro XRCE-DDS + SkyForge ROS 2 profile.
+# Refuse to start when the required runtime is missing.
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PX4_DIR="${PX4_DIR:-$HOME/PX4-Autopilot}"
+ROS_DISTRO_NAME="${ROS_DISTRO:-jazzy}"
+ROS_WS="${ROS_WS:-$HOME/ros2_px4_ws}"
+METHOD="${METHOD:-orbit}"
+RECORD_VIDEO="${RECORD_VIDEO:-true}"
+VIDEO_PATH="${VIDEO_PATH:-outputs/px4_camera.mp4}"
+RECONSTRUCTION_MODE="${RECONSTRUCTION_MODE:-proxy}"
+PX4_TARGET="${PX4_TARGET:-gz_x500_depth}"
+STARTUP_DELAY="${STARTUP_DELAY:-8}"
+
+px4_pid=""
+agent_pid=""
+
+die() {
+  echo "[SkyForge] ERROR: $*" >&2
+  exit 1
+}
+
+need_command() {
+  command -v "$1" >/dev/null 2>&1 || die "Missing command '$1'. Install/source the real ROS2/PX4 runtime first."
+}
+
+cleanup() {
+  status=$?
+  trap - EXIT INT TERM
+  if [[ -n "${agent_pid}" ]] && kill -0 "${agent_pid}" 2>/dev/null; then
+    kill "${agent_pid}" 2>/dev/null || true
+    wait "${agent_pid}" 2>/dev/null || true
+  fi
+  if [[ -n "${px4_pid}" ]] && kill -0 "${px4_pid}" 2>/dev/null; then
+    kill "${px4_pid}" 2>/dev/null || true
+    wait "${px4_pid}" 2>/dev/null || true
+  fi
+  exit "${status}"
+}
+
+trap cleanup EXIT INT TERM
+
+[[ -d "${PX4_DIR}" ]] || die "PX4 directory not found: ${PX4_DIR} (set PX4_DIR=...)"
+[[ -f "/opt/ros/${ROS_DISTRO_NAME}/setup.bash" ]] || die "ROS2 setup not found: /opt/ros/${ROS_DISTRO_NAME}/setup.bash"
+[[ -f "${ROS_WS}/install/setup.bash" ]] || die "ROS2 workspace not built: ${ROS_WS}/install/setup.bash"
+
+source "/opt/ros/${ROS_DISTRO_NAME}/setup.bash"
+source "${ROS_WS}/install/setup.bash"
+cd "${REPO_ROOT}"
+export SKYFORGE_SOURCE="${REPO_ROOT}"
+export PYTHONPATH="${REPO_ROOT}${PYTHONPATH:+:${PYTHONPATH}}"
+
+need_command make
+need_command MicroXRCEAgent
+need_command ros2
+ros2 pkg prefix skyforge_ros2 >/dev/null 2>&1 || die "skyforge_ros2 is not installed in ${ROS_WS}"
+ros2 pkg prefix px4_msgs >/dev/null 2>&1 || die "px4_msgs is not sourced in ${ROS_WS}"
+
+mkdir -p "$(dirname "${VIDEO_PATH}")" outputs/px4_frames
+
+echo "[SkyForge] Starting Micro XRCE-DDS agent on UDP 8888"
+MicroXRCEAgent udp4 -p 8888 > outputs/microxrceagent.log 2>&1 &
+agent_pid=$!
+
+echo "[SkyForge] Starting PX4 SITL target ${PX4_TARGET}"
+(
+  cd "${PX4_DIR}"
+  exec make px4_sitl "${PX4_TARGET}"
+) > outputs/px4_sitl.log 2>&1 &
+px4_pid=$!
+
+echo "[SkyForge] Waiting ${STARTUP_DELAY}s for Gazebo/PX4 startup"
+sleep "${STARTUP_DELAY}"
+
+echo "[SkyForge] Starting SkyForge offboard mission (${METHOD})"
+ros2 launch skyforge_ros2 skyforge_px4_sitl.launch.py \
+  method:="${METHOD}" \
+  reconstruction_mode:="${RECONSTRUCTION_MODE}" \
+  record_video:="${RECORD_VIDEO}" \
+  video_path:="${VIDEO_PATH}"

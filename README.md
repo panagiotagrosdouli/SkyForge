@@ -5,6 +5,7 @@ SkyForge is a reproducible baseline for UAV viewpoint planning, synthetic RGB da
 ## What is included
 
 - deterministic orbit and lawnmower viewpoint planners;
+- deterministic spherical-obstacle avoidance for the software baseline;
 - waypoint-following kinematic UAV simulation with telemetry and collision detection;
 - 3D MP4 flight-video rendering with planned/actual trajectory, camera axis and live RGB inset;
 - optional ROS 2 node and RViz2 topics for the same simulation;
@@ -38,6 +39,7 @@ skyforge plan --method orbit --output outputs/orbit/poses.csv
 skyforge reconstruct outputs/baseline/orbit/frames --mode proxy --output outputs/orbit.ply
 skyforge report outputs/baseline/results.json --output outputs/baseline/report.png
 skyforge simulate --method orbit --output outputs/simulation
+skyforge simulate --method orbit --avoid-obstacles --output outputs/simulation_safe
 skyforge video --method orbit --output outputs/videos/orbit_simulation.mp4
 skyforge video --method orbit --output outputs/videos/skyforge_gazebo_ros2_demo.mp4 --fps 15
 
@@ -48,6 +50,17 @@ ros2 launch skyforge_ros2 skyforge_gazebo_rviz.launch.py method:=orbit
 ```
 
 For real PX4 SITL flight dynamics, see [`px4/README.md`](px4/README.md). The deterministic Gazebo launch remains available as a reproducible baseline; the PX4 profile uses `make px4_sitl gz_x500_depth` and ROS 2 offboard setpoints.
+
+On Ubuntu with PX4, ROS 2 Jazzy, `px4_msgs` and `MicroXRCEAgent` installed,
+the real profile can be started with `./scripts/run_px4_sitl.sh`. The script
+performs dependency checks and refuses to claim a real SITL run when the
+required runtime is unavailable.
+
+The complete machine setup and live-simulation workflow is documented in
+[`docs/real_simulation.md`](docs/real_simulation.md). A new user can prepare
+the `px4_msgs` colcon workspace with `./scripts/setup_px4_ros2_ws.sh`, then
+start PX4, Gazebo, ROS2, reconstruction and MP4 recording with
+`./scripts/run_px4_sitl.sh`.
 
 The experiment writes `results.json`, `metrics.csv`, captured `.npy` RGB frames and `orbit.ply`/`lawnmower.ply` under the selected output directory.
 

@@ -15,6 +15,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("method", default_value="orbit"),
         DeclareLaunchArgument("speed", default_value="2.0"),
+        DeclareLaunchArgument("avoid_obstacles", default_value="false"),
         DeclareLaunchArgument("reconstruction_mode", default_value="proxy"),
         DeclareLaunchArgument("headless", default_value="false"),
         DeclareLaunchArgument("record_video", default_value="false"),
@@ -37,6 +38,7 @@ def generate_launch_description():
             parameters=[{
                 "method": LaunchConfiguration("method"),
                 "speed": LaunchConfiguration("speed"),
+                "avoid_obstacles": LaunchConfiguration("avoid_obstacles"),
                 "capture_dir": "outputs/ros2_frames",
                 "autostart": True,
                 "gazebo_control": True,

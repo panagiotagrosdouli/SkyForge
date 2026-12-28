@@ -12,7 +12,7 @@ from .config import ExperimentConfig, Vec3
 from .experiment import run_experiment
 from .flight import KinematicUAVSimulator, SphereObstacle, write_telemetry_csv
 from .io import write_poses_csv
-from .planning import plan_lawnmower, plan_orbit
+from .planning import avoid_spherical_obstacles, plan_lawnmower, plan_orbit
 from .reconstruction import reconstruct_proxy, write_ply
 from .report import create_report
 from .simulation import SyntheticScene, SyntheticSimulator
@@ -40,6 +40,11 @@ def main() -> None:
     simulate.add_argument("--method", choices=["orbit", "lawnmower"], default="orbit")
     simulate.add_argument("--output", default="outputs/simulation")
     simulate.add_argument("--speed", type=float, default=2.0)
+    simulate.add_argument(
+        "--avoid-obstacles",
+        action="store_true",
+        help="insert conservative overflight waypoints around spherical obstacles",
+    )
     video = sub.add_parser("video", help="render a 3D MP4 of the simulated flight")
     video.add_argument("--method", choices=["orbit", "lawnmower"], default="orbit")
     video.add_argument("--output", default="outputs/videos/orbit_simulation.mp4")
@@ -86,7 +91,14 @@ def main() -> None:
         result = KinematicUAVSimulator(
             max_speed=args.speed,
             obstacles=[SphereObstacle(config.structure_center, config.structure_radius)],
-        ).run(waypoints)
+        ).run(
+            avoid_spherical_obstacles(
+                waypoints,
+                [SphereObstacle(config.structure_center, config.structure_radius)],
+            )
+            if args.avoid_obstacles
+            else waypoints
+        )
         write_telemetry_csv(result, output / "telemetry.csv")
         scene = SyntheticScene(config.structure_center, config.structure_radius)
         frame_paths = SyntheticSimulator(scene).capture(result.poses, output / "frames")

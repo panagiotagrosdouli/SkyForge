@@ -2,6 +2,7 @@
   ros__parameters:
     method: orbit
     speed: 2.0
+    avoid_obstacles: false
     publish_rate: 20.0
     autostart: true
     capture_dir: outputs/ros2_frames

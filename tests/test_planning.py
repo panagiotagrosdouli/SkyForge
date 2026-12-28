@@ -1,7 +1,13 @@
 import pytest
 
-from skyforge.config import Vec3
-from skyforge.planning import plan_lawnmower, plan_orbit, trajectory_length
+from skyforge.config import Pose, Vec3
+from skyforge.flight import SphereObstacle
+from skyforge.planning import (
+    avoid_spherical_obstacles,
+    plan_lawnmower,
+    plan_orbit,
+    trajectory_length,
+)
 
 
 def test_orbit_is_closed_in_angle_and_has_requested_views():
@@ -20,3 +26,15 @@ def test_lawnmower_has_alternating_rows():
 def test_invalid_orbit_rejected():
     with pytest.raises(ValueError):
         plan_orbit(Vec3(0, 0, 0), radius=0, altitude=3, views=10)
+
+
+def test_obstacle_avoidance_inserts_clear_overflight():
+    poses = [
+        Pose(Vec3(0, 0, 1)),
+        Pose(Vec3(2, 0, 1)),
+    ]
+    avoided = avoid_spherical_obstacles(
+        poses, [SphereObstacle(Vec3(1, 0, 1), 0.3)], safety_margin=0.2
+    )
+    assert len(avoided) == 4
+    assert max(p.position.z for p in avoided) > 1.5

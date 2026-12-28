@@ -2,6 +2,33 @@
 
 This profile uses PX4's real SITL flight stack and Gazebo's camera-equipped X500 model. It is separate from the deterministic SkyForge baseline, which is intentionally used for fast reproducible experiments.
 
+## One-command startup
+
+After building the ROS 2 workspace, run the real profile from the repository
+root:
+
+```bash
+chmod +x scripts/run_px4_sitl.sh
+./scripts/run_px4_sitl.sh
+```
+
+The runner checks for PX4, `px4_msgs`, ROS 2 and `MicroXRCEAgent`, starts the
+agent and PX4 SITL, waits for Gazebo, then launches the SkyForge offboard node.
+It cleans up only the processes it started. Override paths or the planner when
+needed:
+
+```bash
+PX4_DIR=$HOME/PX4-Autopilot \
+ROS_WS=$HOME/ros2_px4_ws \
+METHOD=lawnmower \
+VIDEO_PATH=outputs/px4_lawnmower.mp4 \
+./scripts/run_px4_sitl.sh
+```
+
+The runner writes `outputs/px4_sitl.log`, `outputs/microxrceagent.log`, RGB
+frames and the MP4 recording. It is intended for Ubuntu with the real PX4 and
+ROS 2 installations; it does not run inside the portable Python-only baseline.
+
 ## Start the real simulation
 
 Terminal 1, PX4 SITL + Gazebo Harmonic:

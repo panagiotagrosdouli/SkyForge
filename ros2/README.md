@@ -22,6 +22,9 @@ source install/setup.bash
 ```bash
 ros2 launch skyforge_ros2 skyforge_simulation.launch.py method:=orbit speed:=2.0
 
+# Enable conservative overflight avoidance in the software baseline
+ros2 launch skyforge_ros2 skyforge_simulation.launch.py method:=orbit avoid_obstacles:=true
+
 # Gazebo Sim world + SkyForge ROS2 node
 ros2 launch skyforge_ros2 skyforge_gazebo.launch.py method:=orbit speed:=2.0
 
@@ -58,6 +61,12 @@ ros2 service call /skyforge/mission/start std_srvs/srv/Trigger
 Open RViz2, set the fixed frame to `world`, and add `Path`, `Pose`, and `Marker` displays.
 
 The node is an adapter around the deterministic simulator, so it remains reproducible and does not require flight hardware.
+
+`avoid_obstacles:=true` enables the deterministic spherical-obstacle local
+planner. It inserts overflight waypoints before the ROS2 flight states are
+published. This is a research baseline for guidance evaluation; a real UAV
+must use a 3-D occupancy map, sensor fusion and a flight-controller safety
+layer before outdoor deployment.
 
 The Gazebo launch also starts `gazebo/skyforge_world.sdf`, containing a ground plane, a cylindrical target structure, a UAV body and an RGB camera sensor on `/skyforge/camera/image_raw`.
 

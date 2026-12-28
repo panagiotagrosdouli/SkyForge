@@ -8,6 +8,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("method", default_value="orbit"),
         DeclareLaunchArgument("speed", default_value="2.0"),
+        DeclareLaunchArgument("avoid_obstacles", default_value="false"),
         Node(
             package="skyforge_ros2",
             executable="skyforge_sim_node",
@@ -16,6 +17,7 @@ def generate_launch_description():
             parameters=[{
                 "method": LaunchConfiguration("method"),
                 "speed": LaunchConfiguration("speed"),
+                "avoid_obstacles": LaunchConfiguration("avoid_obstacles"),
                 "capture_dir": "outputs/ros2_frames",
                 "autostart": True,
             }],
