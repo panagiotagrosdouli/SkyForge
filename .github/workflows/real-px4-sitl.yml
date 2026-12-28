@@ -36,6 +36,8 @@ jobs:
         run: |
           set -Eeuo pipefail
           export AMENT_TRACE_SETUP_FILES=""
+          export PIP_BREAK_SYSTEM_PACKAGES=1
+          export PIP_IGNORE_INSTALLED=1
           export PX4_DIR="$RUNNER_TEMP/PX4-Autopilot"
           git clone --depth 1 https://github.com/PX4/PX4-Autopilot.git "$PX4_DIR"
           cd "$PX4_DIR"
@@ -60,7 +62,7 @@ jobs:
           export ROS_WS="$RUNNER_TEMP/ros2_px4_ws"
           export AMENT_TRACE_SETUP_FILES=""
           source /opt/ros/jazzy/setup.bash
-          python3 -m pip install --break-system-packages -e .
+          python3 -m pip install --break-system-packages --ignore-installed -e .
           mkdir -p "$ROS_WS/src"
           git clone --depth 1 https://github.com/PX4/px4_msgs.git "$ROS_WS/src/px4_msgs"
           cp -a ros2/skyforge_ros2 "$ROS_WS/src/"
