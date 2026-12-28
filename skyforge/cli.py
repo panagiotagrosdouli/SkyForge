@@ -15,6 +15,7 @@ from .io import write_poses_csv
 from .planning import plan_lawnmower, plan_orbit
 from .reconstruction import reconstruct_proxy, write_ply
 from .report import create_report
+from .simulation import SyntheticScene, SyntheticSimulator
 from .sfm import reconstruct_sfm
 from .video import simulate_to_video
 
@@ -65,6 +66,8 @@ def main() -> None:
         print(create_report(args.results, args.output))
     elif args.command == "reconstruct":
         paths = sorted(Path(args.frames).glob("frame_*.npy"))
+        if not paths:
+            raise SystemExit(f"No frame_*.npy files found in {args.frames}")
         frames = [np.load(path) for path in paths]
         if args.mode == "proxy":
             poses = plan_orbit(Vec3(0, 0, 3), 8, 6, len(frames))
@@ -85,12 +88,16 @@ def main() -> None:
             obstacles=[SphereObstacle(config.structure_center, config.structure_radius)],
         ).run(waypoints)
         write_telemetry_csv(result, output / "telemetry.csv")
+        scene = SyntheticScene(config.structure_center, config.structure_radius)
+        frame_paths = SyntheticSimulator(scene).capture(result.poses, output / "frames")
         print(json.dumps({
             "completed": result.completed,
             "collision": result.collision,
             "steps": len(result.states),
             "duration": result.duration,
             "telemetry": str(output / "telemetry.csv"),
+            "frames": str(frame_paths[0].parent) if frame_paths else str(output / "frames"),
+            "frame_count": len(frame_paths),
         }, indent=2))
     else:
         print(simulate_to_video(args.method, args.output, speed=args.speed, fps=args.fps))
