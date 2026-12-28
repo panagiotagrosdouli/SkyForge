@@ -1,0 +1,50 @@
+# SkyForge
+
+SkyForge is a reproducible baseline for UAV viewpoint planning, synthetic RGB data collection and colored point-cloud reconstruction. It is intentionally simulator-independent: the baseline runs on a normal Python installation and provides clear extension points for ROS 2, Gazebo, AirSim, Isaac Sim, Open3D or COLMAP.
+
+## What is included
+
+- deterministic orbit and lawnmower viewpoint planners;
+- a lightweight synthetic scene renderer for RGB frames;
+- a baseline colored point-cloud reconstruction and ASCII PLY export;
+- trajectory and reconstruction metrics;
+- an end-to-end experiment comparing both planners;
+- unit tests and a CI workflow.
+
+The proxy reconstruction is a software baseline, not metric structure-from-motion. It must be replaced or supplemented by calibrated multi-view reconstruction when real simulator or camera data are available.
+
+## Quick start
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+skyforge experiment --output outputs/baseline
+```
+
+The experiment writes `results.json`, `metrics.csv`, captured `.npy` RGB frames and `orbit.ply`/`lawnmower.ply` under the selected output directory.
+
+## Architecture
+
+```text
+config.py       typed experiment configuration and poses
+planning.py     deterministic trajectory generation
+simulation.py   simulator-independent RGB baseline
+reconstruction.py  point-cloud baseline and PLY export
+metrics.py      trajectory and point-cloud evaluation
+experiment.py   reproducible end-to-end comparison
+cli.py          command-line entry point
+```
+
+## Extension roadmap
+
+1. Add a calibrated camera model and replace `reconstruct_proxy` with Open3D or COLMAP.
+2. Implement a simulator adapter with the `render`/`capture` contract used by `SyntheticSimulator`.
+3. Add collision checking against a scene occupancy map.
+4. Add next-best-view and information-gain planning.
+5. Add ROS 2 nodes and hardware-in-the-loop tests only after simulation tests are stable.
+
+## Reproducibility
+
+The default configuration is deterministic. Every experiment stores its configuration and metrics in `results.json`. No experimental result is generated or claimed unless the corresponding command is executed.
