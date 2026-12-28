@@ -1,6 +1,6 @@
 name: Real PX4 SITL simulation
 
-on:
+'on':
   workflow_dispatch:
   push:
     paths:
@@ -11,7 +11,7 @@ on:
 
 jobs:
   px4-sitl:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
       PX4_DIR: ${{ runner.temp }}/PX4-Autopilot
