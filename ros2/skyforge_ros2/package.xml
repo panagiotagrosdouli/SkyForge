@@ -17,10 +17,13 @@
   <exec_depend>v4l2_camera</exec_depend>
   <exec_depend>px4_msgs</exec_depend>
   <exec_depend>ros_gz_interfaces</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>rviz2</exec_depend>
   <exec_depend>ament_index_python</exec_depend>
   <export>
     <build_type>ament_python</build_type>

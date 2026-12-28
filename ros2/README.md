@@ -24,6 +24,12 @@ ros2 launch skyforge_ros2 skyforge_simulation.launch.py method:=orbit speed:=2.0
 
 # Gazebo Sim world + SkyForge ROS2 node
 ros2 launch skyforge_ros2 skyforge_gazebo.launch.py method:=orbit speed:=2.0
+
+# Gazebo + ROS2 + RViz2 dashboard
+ros2 launch skyforge_ros2 skyforge_gazebo_rviz.launch.py method:=orbit speed:=2.0
+
+# Use calibrated CameraInfo and RGB SfM in the online reconstruction node
+ros2 launch skyforge_ros2 skyforge_gazebo.launch.py method:=orbit reconstruction_mode:=sfm
 ```
 
 Available topics:
@@ -33,6 +39,7 @@ Available topics:
 - `/skyforge/uav/status` (`std_msgs/String`)
 - `/skyforge/structure` (`visualization_msgs/Marker`)
 - `/skyforge/camera/image_raw` (`sensor_msgs/Image`, bridged from Gazebo)
+- `/skyforge/camera/camera_info` (`sensor_msgs/CameraInfo`, bridged from Gazebo)
 
 Mission services:
 
@@ -53,6 +60,8 @@ Open RViz2, set the fixed frame to `world`, and add `Path`, `Pose`, and `Marker`
 The node is an adapter around the deterministic simulator, so it remains reproducible and does not require flight hardware.
 
 The Gazebo launch also starts `gazebo/skyforge_world.sdf`, containing a ground plane, a cylindrical target structure, a UAV body and an RGB camera sensor on `/skyforge/camera/image_raw`.
+
+The simulated camera has an explicit `CameraInfo` stream and the mission controller points the camera toward the target structure while the UAV follows the planned path. This makes the Gazebo RGB stream suitable for the proxy reconstruction baseline and, with calibrated OpenCV dependencies, the optional RGB SfM mode.
 
 Camera frames are saved as `frame_00000.npy`, `frame_00001.npy`, ... under `outputs/ros2_frames` and can be passed directly to the SkyForge reconstruction commands.
 

@@ -44,7 +44,13 @@
           <update_rate>20</update_rate>
           <visualize>true</visualize>
           <topic>/skyforge/camera/image_raw</topic>
-          <camera><horizontal_fov>1.047</horizontal_fov><image><width>640</width><height>480</height><format>R8G8B8</format></image><clip><near>0.1</near><far>200</far></clip></camera>
+          <gz_frame_id>skyforge_camera_frame</gz_frame_id>
+          <camera name="skyforge_rgb_camera">
+            <camera_info_topic>/skyforge/camera/camera_info</camera_info_topic>
+            <horizontal_fov>1.047</horizontal_fov>
+            <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+            <clip><near>0.1</near><far>200</far></clip>
+          </camera>
         </sensor>
       </link>
     </model>

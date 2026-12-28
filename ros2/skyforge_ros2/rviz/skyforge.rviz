@@ -1,0 +1,60 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Enabled: true
+      Name: World grid
+      Plane: XY
+      Plane Cell Count: 20
+      Cell Size: 1
+      Reference Frame: <Fixed Frame>
+    - Class: rviz_default_plugins/Path
+      Enabled: true
+      Name: UAV trajectory
+      Topic: /skyforge/uav/path
+      Color: 25; 255; 25
+      Line Style: Lines
+      Line Width: 0.03
+    - Class: rviz_default_plugins/Pose
+      Enabled: true
+      Name: UAV pose
+      Topic: /skyforge/uav/pose
+      Shape: Arrow
+      Color: 255; 190; 0
+      Shaft Length: 0.5
+      Shaft Radius: 0.08
+      Head Length: 0.2
+      Head Radius: 0.16
+    - Class: rviz_default_plugins/Marker
+      Enabled: true
+      Name: Target structure
+      Topic: /skyforge/structure
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Name: RGB camera
+      Topic: /skyforge/camera/image_raw
+      Transport Hint: raw
+  Enabled: true
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: world
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 18
+      Focal Point: 0; 0; 2.5
+      Pitch: 0.7
+      Yaw: 0.8
+Window Geometry:
+  Height: 900
+  Width: 1400

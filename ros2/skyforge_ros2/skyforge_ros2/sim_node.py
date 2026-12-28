@@ -47,6 +47,7 @@ class SkyForgeSimulationNode:
                 self.declare_parameter("gazebo_control", False)
                 self.declare_parameter("gazebo_service", "/world/skyforge_world/set_pose")
                 self.declare_parameter("gazebo_entity_name", "skyforge_uav")
+                self.declare_parameter("camera_look_at_target", False)
                 config = ExperimentConfig()
                 method = self.get_parameter("method").get_parameter_value().string_value
                 speed = self.get_parameter("speed").get_parameter_value().double_value
@@ -69,6 +70,8 @@ class SkyForgeSimulationNode:
                 self.running = bool(self.get_parameter("autostart").value)
                 self.gazebo_control = bool(self.get_parameter("gazebo_control").value)
                 self.gazebo_entity_name = self.get_parameter("gazebo_entity_name").value
+                self.camera_look_at_target = bool(self.get_parameter("camera_look_at_target").value)
+                self.target_center = config.structure_center
                 self.gazebo_request_pending = False
                 self.path = Path()
                 self.pose_pub = self.create_publisher(PoseStamped, "/skyforge/uav/pose", 10)
@@ -143,7 +146,7 @@ class SkyForgeSimulationNode:
                 request.pose.position.x = state.pose.position.x
                 request.pose.position.y = state.pose.position.y
                 request.pose.position.z = state.pose.position.z
-                qx, qy, qz, qw = _quaternion_from_yaw(state.pose.yaw)
+                qx, qy, qz, qw = _quaternion_from_yaw(self._command_yaw(state))
                 request.pose.orientation.x = qx
                 request.pose.orientation.y = qy
                 request.pose.orientation.z = qz
@@ -151,6 +154,14 @@ class SkyForgeSimulationNode:
                 self.gazebo_request_pending = True
                 future = self.gazebo_client.call_async(request)
                 future.add_done_callback(lambda _: setattr(self, "gazebo_request_pending", False))
+
+            def _command_yaw(self, state):
+                if not self.camera_look_at_target:
+                    return state.pose.yaw
+                return math.atan2(
+                    self.target_center.y - state.pose.position.y,
+                    self.target_center.x - state.pose.position.x,
+                )
 
             def tick(self):
                 if not self.states:
@@ -161,7 +172,7 @@ class SkyForgeSimulationNode:
                 pose.pose.position.x = state.pose.position.x
                 pose.pose.position.y = state.pose.position.y
                 pose.pose.position.z = state.pose.position.z
-                qx, qy, qz, qw = _quaternion_from_yaw(state.pose.yaw)
+                qx, qy, qz, qw = _quaternion_from_yaw(self._command_yaw(state))
                 pose.pose.orientation.x = qx
                 pose.pose.orientation.y = qy
                 pose.pose.orientation.z = qz

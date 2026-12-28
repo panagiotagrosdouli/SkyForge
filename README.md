@@ -42,6 +42,7 @@ skyforge video --method orbit --output outputs/videos/orbit_simulation.mp4
 # ROS 2 / RViz2 (from a sourced ROS 2 workspace)
 ros2 launch skyforge_ros2 skyforge_simulation.launch.py method:=orbit
 ros2 launch skyforge_ros2 skyforge_gazebo.launch.py method:=orbit
+ros2 launch skyforge_ros2 skyforge_gazebo_rviz.launch.py method:=orbit
 ```
 
 The experiment writes `results.json`, `metrics.csv`, captured `.npy` RGB frames and `orbit.ply`/`lawnmower.ply` under the selected output directory.

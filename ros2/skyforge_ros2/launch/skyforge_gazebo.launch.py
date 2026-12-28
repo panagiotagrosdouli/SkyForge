@@ -14,6 +14,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("method", default_value="orbit"),
         DeclareLaunchArgument("speed", default_value="2.0"),
+        DeclareLaunchArgument("reconstruction_mode", default_value="proxy"),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(str(gazebo_launch)),
             launch_arguments={"gz_args": ["-r ", world]}.items(),
@@ -30,6 +31,8 @@ def generate_launch_description():
                 "autostart": True,
                 "gazebo_control": True,
                 "gazebo_entity_name": "skyforge_uav",
+                "camera_look_at_target": True,
+                "use_sim_time": True,
             }],
         ),
         Node(
@@ -37,9 +40,11 @@ def generate_launch_description():
             executable="parameter_bridge",
             name="skyforge_camera_bridge",
             output="screen",
+            parameters=[{"use_sim_time": True}],
             arguments=[
                 "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
                 "/skyforge/camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image",
+                "/skyforge/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo",
                 "/world/skyforge_world/set_pose@ros_gz_interfaces/srv/SetEntityPose",
             ],
         ),
@@ -52,6 +57,8 @@ def generate_launch_description():
                 "frame_dir": "outputs/ros2_frames",
                 "ply_path": "outputs/ros2_reconstruction.ply",
                 "every_n_frames": 12,
+                "reconstruction_mode": LaunchConfiguration("reconstruction_mode"),
+                "use_sim_time": True,
             }],
         ),
     ])
