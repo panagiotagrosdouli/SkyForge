@@ -28,6 +28,8 @@ def generate_launch_description():
                 "speed": LaunchConfiguration("speed"),
                 "capture_dir": "outputs/ros2_frames",
                 "autostart": True,
+                "gazebo_control": True,
+                "gazebo_entity_name": "skyforge_uav",
             }],
         ),
         Node(
@@ -38,6 +40,7 @@ def generate_launch_description():
             arguments=[
                 "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
                 "/skyforge/camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image",
+                "/world/skyforge_world/set_pose@ros_gz_interfaces/srv/SetEntityPose",
             ],
         ),
         Node(

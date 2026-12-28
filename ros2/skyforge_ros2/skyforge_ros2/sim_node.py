@@ -30,6 +30,7 @@ class SkyForgeSimulationNode:
             from visualization_msgs.msg import Marker
             from std_srvs.srv import Trigger
             from cv_bridge import CvBridge
+            from ros_gz_interfaces.srv import SetEntityPose
         except ImportError as exc:  # pragma: no cover - requires ROS 2 installation
             raise RuntimeError(
                 "ROS 2 integration requires a sourced ROS 2 installation and rosdep dependencies"
@@ -43,6 +44,9 @@ class SkyForgeSimulationNode:
                 self.declare_parameter("publish_rate", 20.0)
                 self.declare_parameter("capture_dir", "outputs/ros2_frames")
                 self.declare_parameter("autostart", True)
+                self.declare_parameter("gazebo_control", False)
+                self.declare_parameter("gazebo_service", "/world/skyforge_world/set_pose")
+                self.declare_parameter("gazebo_entity_name", "skyforge_uav")
                 config = ExperimentConfig()
                 method = self.get_parameter("method").get_parameter_value().string_value
                 speed = self.get_parameter("speed").get_parameter_value().double_value
@@ -63,6 +67,9 @@ class SkyForgeSimulationNode:
                 ).run(waypoints).states
                 self.index = 0
                 self.running = bool(self.get_parameter("autostart").value)
+                self.gazebo_control = bool(self.get_parameter("gazebo_control").value)
+                self.gazebo_entity_name = self.get_parameter("gazebo_entity_name").value
+                self.gazebo_request_pending = False
                 self.path = Path()
                 self.pose_pub = self.create_publisher(PoseStamped, "/skyforge/uav/pose", 10)
                 self.path_pub = self.create_publisher(Path, "/skyforge/uav/path", 10)
@@ -78,6 +85,11 @@ class SkyForgeSimulationNode:
                 self.start_srv = self.create_service(Trigger, "/skyforge/mission/start", self.start_mission)
                 self.stop_srv = self.create_service(Trigger, "/skyforge/mission/stop", self.stop_mission)
                 self.reset_srv = self.create_service(Trigger, "/skyforge/mission/reset", self.reset_mission)
+                self.gazebo_client = None
+                if self.gazebo_control:
+                    service_name = self.get_parameter("gazebo_service").value
+                    self.gazebo_client = self.create_client(SetEntityPose, service_name)
+                    self.get_logger().info(f"Gazebo pose control enabled: {service_name}")
                 period = 1.0 / max(self.get_parameter("publish_rate").value, 1.0)
                 self.timer = self.create_timer(period, self.tick)
                 self.get_logger().info(f"SkyForge ROS2 simulation started: {method}")
@@ -120,6 +132,26 @@ class SkyForgeSimulationNode:
                 message.header.frame_id = "world"
                 return message
 
+            def _set_gazebo_pose(self, state):
+                if self.gazebo_client is None or self.gazebo_request_pending:
+                    return
+                if not self.gazebo_client.service_is_ready():
+                    return
+                request = SetEntityPose.Request()
+                request.entity.name = self.gazebo_entity_name
+                request.entity.type = 2
+                request.pose.position.x = state.pose.position.x
+                request.pose.position.y = state.pose.position.y
+                request.pose.position.z = state.pose.position.z
+                qx, qy, qz, qw = _quaternion_from_yaw(state.pose.yaw)
+                request.pose.orientation.x = qx
+                request.pose.orientation.y = qy
+                request.pose.orientation.z = qz
+                request.pose.orientation.w = qw
+                self.gazebo_request_pending = True
+                future = self.gazebo_client.call_async(request)
+                future.add_done_callback(lambda _: setattr(self, "gazebo_request_pending", False))
+
             def tick(self):
                 if not self.states:
                     return
@@ -135,6 +167,7 @@ class SkyForgeSimulationNode:
                 pose.pose.orientation.z = qz
                 pose.pose.orientation.w = qw
                 self.pose_pub.publish(pose)
+                self._set_gazebo_pose(state)
                 self.path.header = pose.header
                 self.path.poses.append(pose)
                 self.path_pub.publish(self.path)

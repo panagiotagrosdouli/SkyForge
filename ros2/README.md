@@ -58,6 +58,8 @@ Camera frames are saved as `frame_00000.npy`, `frame_00001.npy`, ... under `outp
 
 The Gazebo launch also starts `skyforge_reconstruction_node`, which subscribes to the live camera and pose topics and periodically updates `outputs/ros2_reconstruction.ply`. Status is published on `/skyforge/reconstruction/status`.
 
+In the Gazebo launch, `gazebo_control` is enabled. The mission node calls `/world/skyforge_world/set_pose` for `skyforge_uav`, so the model in Gazebo follows the same waypoint trajectory published to ROS2.
+
 ## Real RGB camera
 
 For a USB or MIPI camera exposed as a V4L2 device:
