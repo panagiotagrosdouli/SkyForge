@@ -23,7 +23,7 @@ jobs:
       - name: Install ROS 2 Jazzy and Gazebo dependencies
         shell: bash
         run: |
-          set -Eeuo pipefail
+          set -Eeo pipefail
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             sudo git wget curl cmake build-essential libasio-dev libtinyxml2-dev ffmpeg \
@@ -34,7 +34,7 @@ jobs:
       - name: Build PX4 SITL
         shell: bash
         run: |
-          set -Eeuo pipefail
+          set -Eeo pipefail
           export AMENT_TRACE_SETUP_FILES=""
           export PIP_BREAK_SYSTEM_PACKAGES=1
           export PIP_IGNORE_INSTALLED=1
@@ -47,7 +47,7 @@ jobs:
       - name: Build Micro XRCE-DDS Agent
         shell: bash
         run: |
-          set -Eeuo pipefail
+          set -Eeo pipefail
           export AGENT_DIR="$RUNNER_TEMP/Micro-XRCE-DDS-Agent"
           git clone --depth 1 https://github.com/eProsima/Micro-XRCE-DDS-Agent.git "$AGENT_DIR"
           cmake -S "$AGENT_DIR" -B "$AGENT_DIR/build"
@@ -58,7 +58,7 @@ jobs:
       - name: Build SkyForge ROS 2 workspace
         shell: bash
         run: |
-          set -Eeuo pipefail
+          set -Eeo pipefail
           export ROS_WS="$RUNNER_TEMP/ros2_px4_ws"
           export AMENT_TRACE_SETUP_FILES=""
           source /opt/ros/jazzy/setup.bash
@@ -75,7 +75,7 @@ jobs:
       - name: Run real PX4 Gazebo RGB survey
         shell: bash
         run: |
-          set -Eeuo pipefail
+          set -Eeo pipefail
           export PX4_DIR="$RUNNER_TEMP/PX4-Autopilot"
           export ROS_WS="$RUNNER_TEMP/ros2_px4_ws"
           export HEADLESS=1
@@ -89,7 +89,7 @@ jobs:
       - name: Verify real simulation outputs
         shell: bash
         run: |
-          set -Eeuo pipefail
+          set -Eeo pipefail
           test -s outputs/px4_sitl.log
           test -s outputs/microxrceagent.log
           test -s outputs/skyforge_ros2.log
