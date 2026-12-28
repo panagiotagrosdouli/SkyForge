@@ -1,14 +1,1 @@
-/**:
-  ros__parameters:
-    method: orbit
-    speed: 2.0
-    publish_rate: 20.0
-    autostart: true
-    capture_dir: outputs/ros2_frames
-    frame_dir: outputs/ros2_frames
-    ply_path: outputs/ros2_reconstruction.ply
-    every_n_frames: 12
-    reconstruction_mode: proxy
-    source_topic: /mavros/local_position/pose
-    target_topic: /skyforge/uav/pose
-    frame_id: world
+base64: invalid input
