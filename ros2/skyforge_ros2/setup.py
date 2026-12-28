@@ -20,6 +20,7 @@ setup(
         ]),
         (f"share/{package_name}/rviz", ["rviz/skyforge.rviz"]),
         (f"share/{package_name}/worlds", ["worlds/skyforge_world.sdf"]),
+        (f"share/{package_name}/models", ["models/target_structure.sdf"]),
         (f"share/{package_name}/config", ["config/skyforge.yaml"]),
     ],
     install_requires=["setuptools"],
