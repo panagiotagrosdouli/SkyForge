@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="skyforge_target_structure">
+    <static>true</static>
+    <pose>0 0 2.5 0 0 0</pose>
+    <link name="structure_link">
+      <collision name="collision">
+        <geometry>
+          <cylinder>
+            <radius>2.5</radius>
+            <length>5.0</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <cylinder>
+            <radius>2.5</radius>
+            <length>5.0</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.72 0.18 0.08 1</ambient>
+          <diffuse>0.88 0.28 0.12 1</diffuse>
+          <specular>0.15 0.15 0.15 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>
