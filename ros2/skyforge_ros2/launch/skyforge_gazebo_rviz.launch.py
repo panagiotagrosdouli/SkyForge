@@ -17,6 +17,7 @@ def generate_launch_description():
         DeclareLaunchArgument("method", default_value="orbit"),
         DeclareLaunchArgument("speed", default_value="2.0"),
         DeclareLaunchArgument("reconstruction_mode", default_value="proxy"),
+        DeclareLaunchArgument("headless", default_value="false"),
         DeclareLaunchArgument("rviz", default_value="true"),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(gazebo_launch),
@@ -24,6 +25,7 @@ def generate_launch_description():
                 "method": LaunchConfiguration("method"),
                 "speed": LaunchConfiguration("speed"),
                 "reconstruction_mode": LaunchConfiguration("reconstruction_mode"),
+                "headless": LaunchConfiguration("headless"),
             }.items(),
         ),
         Node(

@@ -1,6 +1,7 @@
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -15,9 +16,16 @@ def generate_launch_description():
         DeclareLaunchArgument("method", default_value="orbit"),
         DeclareLaunchArgument("speed", default_value="2.0"),
         DeclareLaunchArgument("reconstruction_mode", default_value="proxy"),
+        DeclareLaunchArgument("headless", default_value="false"),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(str(gazebo_launch)),
             launch_arguments={"gz_args": ["-r ", world]}.items(),
+            condition=UnlessCondition(LaunchConfiguration("headless")),
+        ),
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(str(gazebo_launch)),
+            launch_arguments={"gz_args": ["-s -r ", world]}.items(),
+            condition=IfCondition(LaunchConfiguration("headless")),
         ),
         Node(
             package="skyforge_ros2",

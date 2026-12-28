@@ -43,3 +43,16 @@ jobs:
           ros2 pkg executables skyforge_ros2
           ros2 launch skyforge_ros2 skyforge_gazebo.launch.py --show-args
           ros2 launch skyforge_ros2 skyforge_gazebo_rviz.launch.py --show-args
+      - name: Start headless Gazebo simulation smoke test
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source /tmp/skyforge_ros2_ws/install/setup.bash
+          set +e
+          timeout --signal=INT 25s ros2 launch skyforge_ros2 skyforge_gazebo.launch.py \
+            method:=orbit headless:=true reconstruction_mode:=proxy
+          status=$?
+          set -e
+          if [ "$status" -ne 124 ] && [ "$status" -ne 130 ]; then
+            exit "$status"
+          fi
