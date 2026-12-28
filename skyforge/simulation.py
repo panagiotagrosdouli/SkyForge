@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
 from pathlib import Path
 
@@ -13,7 +13,7 @@ from .config import Pose, Vec3
 
 @dataclass(frozen=True)
 class SyntheticScene:
-    center: Vec3 = Vec3(0.0, 0.0, 3.0)
+    center: Vec3 = field(default_factory=lambda: Vec3(0.0, 0.0, 3.0))
     radius: float = 2.5
     texture_frequency: float = 3.0
 
