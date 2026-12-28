@@ -22,8 +22,7 @@ jobs:
             ros-jazzy-ros-gz-interfaces \
             ros-jazzy-rviz2 \
             ros-jazzy-v4l2-camera \
-            ros-jazzy-cv-bridge \
-            ros-jazzy-px4-msgs
+            ros-jazzy-cv-bridge
           rm -rf /var/lib/apt/lists/*
       - name: Install SkyForge Python package
         shell: bash
