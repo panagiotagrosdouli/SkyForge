@@ -145,3 +145,8 @@ ros2 launch skyforge_ros2 skyforge_px4_sitl.launch.py \
 ```
 
 The nodes use ROS 2 sensor-data QoS for camera, `CameraInfo` and PX4 streams. The default parameter file is installed at `share/skyforge_ros2/config/skyforge.yaml`; override individual values in launch files when connecting different hardware.
+
+The PX4 SITL launch also spawns `models/target_structure.sdf` into the running
+Gazebo world using `ros_gz_sim create`. This is a real Gazebo static model with
+visual and collision geometry, not an RViz-only marker. Disable it only for a
+flight-controller test with `spawn_target:=false`.
