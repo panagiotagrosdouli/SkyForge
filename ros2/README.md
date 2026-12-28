@@ -69,3 +69,14 @@ ros2 launch skyforge_ros2 skyforge_real_camera.launch.py \
 ```
 
 Use `use_sim_pose:=true` for a camera-only test. For a real UAV, leave it false and provide `/skyforge/uav/pose` from the flight controller bridge (PX4, ArduPilot/MAVROS or another ROS2 driver). The reconstruction node requires synchronized camera frames and poses for meaningful 3D geometry.
+
+For MAVROS pose integration:
+
+```bash
+ros2 launch skyforge_ros2 skyforge_mavros_camera.launch.py \
+  device:=/dev/video0 \
+  mavros_pose_topic:=/mavros/local_position/pose \
+  camera_info_url:=file:///absolute/path/camera.yaml
+```
+
+Start MAVROS/PX4 or ArduPilot separately so that the configured pose topic is available. The bridge republishes it as `/skyforge/uav/pose`, consumed by the online reconstruction node.

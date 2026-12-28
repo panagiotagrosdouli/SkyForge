@@ -13,6 +13,7 @@ setup(
             "launch/skyforge_simulation.launch.py",
             "launch/skyforge_gazebo.launch.py",
             "launch/skyforge_real_camera.launch.py",
+            "launch/skyforge_mavros_camera.launch.py",
         ]),
         (f"share/{package_name}/worlds", ["worlds/skyforge_world.sdf"]),
     ],
@@ -22,6 +23,7 @@ setup(
         "console_scripts": [
             "skyforge_sim_node = skyforge_ros2.sim_node:main",
             "skyforge_reconstruction_node = skyforge_ros2.reconstruction_node:main",
+            "skyforge_pose_bridge = skyforge_ros2.pose_bridge_node:main",
         ],
     },
 )

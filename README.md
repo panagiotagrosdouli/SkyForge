@@ -13,6 +13,7 @@ SkyForge is a reproducible baseline for UAV viewpoint planning, synthetic RGB da
 - online ROS2 reconstruction node that updates a PLY cloud during flight;
 - ROS2 mission start/stop/reset services;
 - real USB/MIPI RGB camera launch with V4L2 and calibration support;
+- MAVROS pose bridge for real UAV integration;
 - a lightweight synthetic scene renderer for RGB frames;
 - a baseline colored point-cloud reconstruction and ASCII PLY export;
 - trajectory and reconstruction metrics;
