@@ -6,7 +6,7 @@ SkyForge is a reproducible baseline for UAV viewpoint planning, synthetic RGB da
 
 - deterministic orbit and lawnmower viewpoint planners;
 - waypoint-following kinematic UAV simulation with telemetry and collision detection;
-- 3D MP4 flight-video rendering with planned/actual trajectory and camera axis;
+- 3D MP4 flight-video rendering with planned/actual trajectory, camera axis and live RGB inset;
 - optional ROS 2 node and RViz2 topics for the same simulation;
 - Gazebo Sim world with target structure, UAV body and RGB camera sensor;
 - Gazebo-to-ROS2 RGB image bridge with `.npy` frame capture;

@@ -9,6 +9,7 @@ import numpy as np
 from .config import Pose, Vec3
 from .flight import FlightResult, KinematicUAVSimulator, SphereObstacle
 from .planning import plan_lawnmower, plan_orbit
+from .simulation import SyntheticScene, SyntheticSimulator
 
 
 def _sphere(center: Vec3, radius: float, resolution: int = 18) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -28,6 +29,7 @@ def create_flight_video(
     output_path: str | Path,
     fps: int = 20,
     max_frames: int = 360,
+    camera_frames: list[np.ndarray] | None = None,
 ) -> Path:
     """Render a 3D MP4 showing the actual simulated UAV motion and camera direction."""
     try:
@@ -43,6 +45,14 @@ def create_flight_video(
     if len(states) > max_frames:
         indices = np.linspace(0, len(states) - 1, max_frames).astype(int)
         states = [result.states[index] for index in indices]
+    if camera_frames is None:
+        camera_frames = [
+            SyntheticSimulator(SyntheticScene(structure_center, structure_radius)).render(state.pose)
+            for state in states
+        ]
+    elif len(camera_frames) != len(states):
+        source_indices = np.linspace(0, len(camera_frames) - 1, len(states)).astype(int)
+        camera_frames = [camera_frames[index] for index in source_indices]
     all_points = np.array([state.pose.position.as_tuple() for state in result.states])
     waypoint_points = np.array([pose.position.as_tuple() for pose in waypoints])
     margin = 2.0
@@ -68,6 +78,10 @@ def create_flight_video(
     status = ax.text2D(0.03, 0.94, "", transform=ax.transAxes, color="white", family="monospace")
     ax.legend(loc="upper right")
     ax.view_init(elev=27, azim=-55)
+    camera_ax = fig.add_axes([0.72, 0.06, 0.23, 0.23])
+    camera_ax.set_title("RGB camera", color="white", fontsize=9)
+    camera_ax.axis("off")
+    camera_image = camera_ax.imshow(camera_frames[0])
 
     def update(index: int):
         current = states[index]
@@ -84,7 +98,8 @@ def create_flight_video(
             f"t={current.time:6.1f}s  waypoint={current.target_index:02d}  "
             f"collision={current.collision}  completed={result.completed}"
         )
-        return actual_line, uav_point, camera_line, status
+        camera_image.set_data(camera_frames[index])
+        return actual_line, uav_point, camera_line, status, camera_image
 
     animation = FuncAnimation(fig, update, frames=len(states), interval=1000 / fps, blit=False)
     animation.save(output, writer=FFMpegWriter(fps=fps, bitrate=1800))
@@ -111,4 +126,8 @@ def simulate_to_video(
         max_speed=speed,
         obstacles=[SphereObstacle(center, radius)],
     ).run(waypoints)
-    return create_flight_video(result, waypoints, center, radius, output_path, fps=fps)
+    renderer = SyntheticSimulator(SyntheticScene(center, radius))
+    frames = [renderer.render(state.pose) for state in result.states]
+    return create_flight_video(
+        result, waypoints, center, radius, output_path, fps=fps, camera_frames=frames
+    )
