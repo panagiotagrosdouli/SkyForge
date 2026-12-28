@@ -16,6 +16,8 @@ The output is `outputs/videos/skyforge_intro_demo.mp4`. The rendered segment is
 the reproducible software baseline; the real PX4/Gazebo recording is produced
 by `scripts/run_px4_sitl.sh` on an Ubuntu ROS2/PX4 machine.
 
+[▶ Watch/download the MP4 demo](docs/demo/skyforge_intro_demo.mp4)
+
 ## What is included
 
 - deterministic orbit and lawnmower viewpoint planners;
