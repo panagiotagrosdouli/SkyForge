@@ -6,7 +6,6 @@ import numpy as np
 
 from .config import Pose, Vec3
 from .planning import minimum_clearance, trajectory_length
-from .flight import FlightResult
 
 
 def evaluate_trajectory(poses: list[Pose], obstacle_center: Vec3, obstacle_radius: float) -> dict[str, float]:
@@ -31,13 +30,4 @@ def evaluate_point_cloud(points: np.ndarray) -> dict[str, float]:
         "points": float(len(points)),
         "spread": float(np.mean(np.linalg.norm(xyz - xyz.mean(axis=0), axis=1))),
         "color_variance": float(np.mean(np.var(points[:, 3:6], axis=0))),
-    }
-
-
-def evaluate_flight(result: FlightResult) -> dict[str, float]:
-    return {
-        "simulation_steps": float(len(result.states)),
-        "simulation_duration": result.duration,
-        "simulation_collision": float(result.collision),
-        "simulation_completed": float(result.completed),
     }

@@ -16,6 +16,7 @@ from .planning import plan_lawnmower, plan_orbit
 from .reconstruction import reconstruct_proxy, write_ply
 from .report import create_report
 from .sfm import reconstruct_sfm
+from .video import simulate_to_video
 
 
 def main() -> None:
@@ -38,6 +39,11 @@ def main() -> None:
     simulate.add_argument("--method", choices=["orbit", "lawnmower"], default="orbit")
     simulate.add_argument("--output", default="outputs/simulation")
     simulate.add_argument("--speed", type=float, default=2.0)
+    video = sub.add_parser("video", help="render a 3D MP4 of the simulated flight")
+    video.add_argument("--method", choices=["orbit", "lawnmower"], default="orbit")
+    video.add_argument("--output", default="outputs/videos/orbit_simulation.mp4")
+    video.add_argument("--speed", type=float, default=2.0)
+    video.add_argument("--fps", type=int, default=20)
     args = parser.parse_args()
     if args.command == "experiment":
         config = ExperimentConfig.load(args.config) if args.config else ExperimentConfig()
@@ -66,7 +72,7 @@ def main() -> None:
         else:
             cloud = reconstruct_sfm(frames, CameraModel())
         print(write_ply(cloud, args.output))
-    else:
+    elif args.command == "simulate":
         config = ExperimentConfig()
         waypoints = (
             plan_orbit(config.structure_center, config.orbit_radius, config.orbit_altitude, config.orbit_views)
@@ -86,6 +92,8 @@ def main() -> None:
             "duration": result.duration,
             "telemetry": str(output / "telemetry.csv"),
         }, indent=2))
+    else:
+        print(simulate_to_video(args.method, args.output, speed=args.speed, fps=args.fps))
 
 
 if __name__ == "__main__":

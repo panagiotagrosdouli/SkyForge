@@ -23,3 +23,7 @@ The default flight backend is `KinematicUAVSimulator`, which follows waypoints w
 3. Replace the proxy reconstruction with calibrated Open3D/COLMAP/NeRF experiments.
 4. Add occupancy-map collision checks and safety constraints.
 5. Only then connect ROS 2 or hardware-in-the-loop tests.
+
+## Video simulation
+
+`skyforge video` renders the same kinematic flight result used by the experiment runner. The MP4 shows the planned trajectory, actual UAV path, structure proxy, UAV marker, camera axis, waypoint progress, time and collision status. It is a visual software-in-the-loop layer; connecting the same telemetry contract to ROS 2/Gazebo or Isaac Sim is the next backend replacement step.
