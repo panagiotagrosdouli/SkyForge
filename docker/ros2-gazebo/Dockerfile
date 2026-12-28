@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /opt/skyforge
 COPY . /opt/skyforge
+ENV PYTHONPATH=/opt/skyforge
 RUN pip3 install --break-system-packages -e ".[vision,plots]"
 
 WORKDIR /opt/skyforge/ros2

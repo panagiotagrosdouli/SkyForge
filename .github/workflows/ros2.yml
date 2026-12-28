@@ -26,7 +26,9 @@ jobs:
           rm -rf /var/lib/apt/lists/*
       - name: Install SkyForge Python package
         shell: bash
-        run: python3 -m pip install --break-system-packages -e .
+        run: |
+          python3 -m pip install --break-system-packages -e .
+          echo "PYTHONPATH=$GITHUB_WORKSPACE:${PYTHONPATH:-}" >> "$GITHUB_ENV"
       - name: Build ROS2 package
         shell: bash
         run: |
@@ -50,9 +52,13 @@ jobs:
           source /tmp/skyforge_ros2_ws/install/setup.bash
           set +e
           timeout --signal=INT 25s ros2 launch skyforge_ros2 skyforge_gazebo.launch.py \
-            method:=orbit headless:=true reconstruction_mode:=proxy
+            method:=orbit headless:=true reconstruction_mode:=proxy 2>&1 | tee /tmp/skyforge-launch.log
           status=$?
           set -e
+          if grep -Eq "process has died|Unable to find uri|ModuleNotFoundError|Traceback" /tmp/skyforge-launch.log; then
+            echo "Gazebo/ROS2 smoke test log contains a startup failure"
+            exit 1
+          fi
           if [ "$status" -ne 124 ] && [ "$status" -ne 130 ]; then
             exit "$status"
           fi

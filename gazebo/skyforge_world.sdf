@@ -11,12 +11,25 @@
       <background>0.05 0.08 0.14 1</background>
       <shadows>true</shadows>
     </scene>
-    <include>
-      <uri>model://ground_plane</uri>
-    </include>
-    <include>
-      <uri>model://sun</uri>
-    </include>
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="ground_link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>200 200</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>200 200</size></plane></geometry>
+          <material><ambient>0.18 0.20 0.23 1</ambient><diffuse>0.18 0.20 0.23 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 20 0.4 -0.5 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.2 -1</direction>
+    </light>
     <model name="target_structure">
       <static>true</static>
       <pose>0 0 2.5 0 0 0</pose>
@@ -44,7 +57,6 @@
           <update_rate>20</update_rate>
           <visualize>true</visualize>
           <topic>/skyforge/camera/image_raw</topic>
-          <gz_frame_id>skyforge_camera_frame</gz_frame_id>
           <camera name="skyforge_rgb_camera">
             <camera_info_topic>/skyforge/camera/camera_info</camera_info_topic>
             <horizontal_fov>1.047</horizontal_fov>
