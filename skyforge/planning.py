@@ -63,3 +63,13 @@ def minimum_clearance(poses: Iterable[Pose], obstacle_center: Vec3, obstacle_rad
     center = np.array(obstacle_center.as_tuple(), dtype=float)
     distances = [np.linalg.norm(np.array(p.position.as_tuple()) - center) for p in poses]
     return float(min(distances) - obstacle_radius)
+
+
+def collision_indices(poses: Iterable[Pose], obstacle_center: Vec3, obstacle_radius: float) -> list[int]:
+    """Return waypoint indices inside a spherical obstacle safety boundary."""
+    center = np.array(obstacle_center.as_tuple(), dtype=float)
+    return [
+        index
+        for index, pose in enumerate(poses)
+        if np.linalg.norm(np.array(pose.position.as_tuple(), dtype=float) - center) <= obstacle_radius
+    ]

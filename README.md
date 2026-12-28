@@ -8,6 +8,8 @@ SkyForge is a reproducible baseline for UAV viewpoint planning, synthetic RGB da
 - a lightweight synthetic scene renderer for RGB frames;
 - a baseline colored point-cloud reconstruction and ASCII PLY export;
 - trajectory and reconstruction metrics;
+- optional RGB-only two-view SfM with OpenCV;
+- pose CSV exports and PNG experiment reports;
 - an end-to-end experiment comparing both planners;
 - unit tests and a CI workflow.
 
@@ -21,6 +23,9 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 pytest
 skyforge experiment --output outputs/baseline
+skyforge plan --method orbit --output outputs/orbit/poses.csv
+skyforge reconstruct outputs/baseline/orbit/frames --mode proxy --output outputs/orbit.ply
+skyforge report outputs/baseline/results.json --output outputs/baseline/report.png
 ```
 
 The experiment writes `results.json`, `metrics.csv`, captured `.npy` RGB frames and `orbit.ply`/`lawnmower.ply` under the selected output directory.
@@ -35,6 +40,9 @@ reconstruction.py  point-cloud baseline and PLY export
 metrics.py      trajectory and point-cloud evaluation
 experiment.py   reproducible end-to-end comparison
 cli.py          command-line entry point
+camera.py       pinhole camera model
+sfm.py          optional OpenCV RGB-only reconstruction
+report.py       optional matplotlib report generation
 ```
 
 ## Extension roadmap

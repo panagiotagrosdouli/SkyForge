@@ -1,0 +1,11 @@
+{
+  "scene_size": [20.0, 20.0],
+  "structure_center": {"x": 0.0, "y": 0.0, "z": 3.0},
+  "structure_radius": 2.5,
+  "orbit_radius": 8.0,
+  "orbit_altitude": 6.0,
+  "orbit_views": 24,
+  "lawnmower_spacing": 2.0,
+  "lawnmower_altitude": 8.0,
+  "seed": 7
+}

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from .config import ExperimentConfig
+from .io import write_poses_csv
 from .metrics import evaluate_point_cloud, evaluate_trajectory
 from .planning import plan_lawnmower, plan_orbit
 from .reconstruction import reconstruct_proxy, write_ply
@@ -30,6 +31,7 @@ def run_experiment(config: ExperimentConfig, output_dir: str | Path) -> dict:
     }
     results: dict = {"config": config.to_dict(), "methods": {}}
     for name, poses in planners.items():
+        write_poses_csv(poses, output / name / "poses.csv")
         simulator.capture(poses, output / name / "frames")
         frames = [simulator.render(pose) for pose in poses]
         cloud = reconstruct_proxy(frames, poses)
