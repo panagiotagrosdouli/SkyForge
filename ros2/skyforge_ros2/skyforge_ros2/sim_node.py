@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from skyforge.config import ExperimentConfig, Pose
+from skyforge.config import ExperimentConfig
 from skyforge.flight import KinematicUAVSimulator, SphereObstacle
 from skyforge.planning import plan_lawnmower, plan_orbit
 
@@ -18,7 +18,6 @@ class SkyForgeSimulationNode:
 
     def __new__(cls):
         try:
-            import rclpy
             from rclpy.node import Node
             from geometry_msgs.msg import PoseStamped
             from nav_msgs.msg import Path
