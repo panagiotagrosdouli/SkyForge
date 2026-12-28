@@ -65,7 +65,8 @@ For a USB or MIPI camera exposed as a V4L2 device:
 ```bash
 ros2 launch skyforge_ros2 skyforge_real_camera.launch.py \
   device:=/dev/video0 width:=640 height:=480 fps:=30 \
-  camera_info_url:=file:///absolute/path/camera.yaml
+  camera_info_url:=file:///absolute/path/camera.yaml \
+  reconstruction_mode:=sfm
 ```
 
 Use `use_sim_pose:=true` for a camera-only test. For a real UAV, leave it false and provide `/skyforge/uav/pose` from the flight controller bridge (PX4, ArduPilot/MAVROS or another ROS2 driver). The reconstruction node requires synchronized camera frames and poses for meaningful 3D geometry.

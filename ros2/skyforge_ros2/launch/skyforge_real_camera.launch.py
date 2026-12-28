@@ -13,6 +13,7 @@ def generate_launch_description():
         DeclareLaunchArgument("fps", default_value="30"),
         DeclareLaunchArgument("camera_info_url", default_value=""),
         DeclareLaunchArgument("use_sim_pose", default_value="false"),
+        DeclareLaunchArgument("reconstruction_mode", default_value="proxy"),
         Node(
             package="v4l2_camera",
             executable="v4l2_camera_node",
@@ -25,7 +26,10 @@ def generate_launch_description():
                 "camera_info_url": LaunchConfiguration("camera_info_url"),
                 "time_per_frame": [1, LaunchConfiguration("fps")],
             }],
-            remappings=[("image_raw", "/skyforge/camera/image_raw")],
+            remappings=[
+                ("image_raw", "/skyforge/camera/image_raw"),
+                ("camera_info", "/skyforge/camera/camera_info"),
+            ],
         ),
         Node(
             package="skyforge_ros2",
@@ -44,6 +48,7 @@ def generate_launch_description():
                 "frame_dir": "outputs/real_camera_frames",
                 "ply_path": "outputs/real_camera_reconstruction.ply",
                 "every_n_frames": 12,
+                "reconstruction_mode": LaunchConfiguration("reconstruction_mode"),
             }],
         ),
     ])

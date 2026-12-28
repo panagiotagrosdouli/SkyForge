@@ -8,7 +8,9 @@ from pathlib import Path as FilesystemPath
 import numpy as np
 
 from skyforge.config import Pose, Vec3
+from skyforge.camera import CameraModel
 from skyforge.reconstruction import reconstruct_proxy, write_ply
+from skyforge.sfm import reconstruct_sfm
 
 
 def _yaw_from_quaternion(x: float, y: float, z: float, w: float) -> float:
@@ -23,6 +25,7 @@ class SkyForgeReconstructionNode:
             from geometry_msgs.msg import PoseStamped
             from rclpy.node import Node
             from sensor_msgs.msg import Image
+            from sensor_msgs.msg import CameraInfo
             from std_msgs.msg import String
             from cv_bridge import CvBridge
         except ImportError as exc:  # pragma: no cover - requires ROS 2 installation
@@ -34,13 +37,16 @@ class SkyForgeReconstructionNode:
                 self.declare_parameter("frame_dir", "outputs/ros2_frames")
                 self.declare_parameter("ply_path", "outputs/ros2_reconstruction.ply")
                 self.declare_parameter("every_n_frames", 12)
+                self.declare_parameter("reconstruction_mode", "proxy")
                 self.frame_dir = FilesystemPath(self.get_parameter("frame_dir").value)
                 self.ply_path = FilesystemPath(self.get_parameter("ply_path").value)
                 self.every_n_frames = max(int(self.get_parameter("every_n_frames").value), 2)
+                self.reconstruction_mode = self.get_parameter("reconstruction_mode").value
                 self.frame_dir.mkdir(parents=True, exist_ok=True)
                 self.frames: list[np.ndarray] = []
                 self.poses: list[Pose] = []
                 self.last_pose: Pose | None = None
+                self.camera_model: CameraModel | None = None
                 self.frame_index = 0
                 self.bridge = CvBridge()
                 self.image_sub = self.create_subscription(
@@ -49,10 +55,24 @@ class SkyForgeReconstructionNode:
                 self.pose_sub = self.create_subscription(
                     PoseStamped, "/skyforge/uav/pose", self.on_pose, 10
                 )
+                self.camera_info_sub = self.create_subscription(
+                    CameraInfo, "/skyforge/camera/camera_info", self.on_camera_info, 10
+                )
                 self.status_pub = self.create_publisher(
                     String, "/skyforge/reconstruction/status", 10
                 )
                 self.get_logger().info("SkyForge online reconstruction started")
+
+            def on_camera_info(self, message):
+                if len(message.k) >= 9 and message.k[0] > 0 and message.k[4] > 0:
+                    self.camera_model = CameraModel(
+                        width=message.width,
+                        height=message.height,
+                        fx=message.k[0],
+                        fy=message.k[4],
+                        cx=message.k[2],
+                        cy=message.k[5],
+                    )
 
             def on_pose(self, message):
                 orientation = message.pose.orientation
@@ -81,7 +101,17 @@ class SkyForgeReconstructionNode:
                 np.save(self.frame_dir / f"frame_{self.frame_index:05d}.npy", image)
                 self.frame_index += 1
                 if len(self.frames) >= self.every_n_frames and len(self.frames) % self.every_n_frames == 0:
-                    cloud = reconstruct_proxy(self.frames, self.poses)
+                    if self.reconstruction_mode == "sfm":
+                        if self.camera_model is None:
+                            self.get_logger().warning("Waiting for calibrated CameraInfo before RGB SfM")
+                            return
+                        try:
+                            cloud = reconstruct_sfm(self.frames, self.camera_model)
+                        except RuntimeError as exc:
+                            self.get_logger().error(str(exc))
+                            return
+                    else:
+                        cloud = reconstruct_proxy(self.frames, self.poses)
                     write_ply(cloud, self.ply_path)
                     status = String()
                     status.data = f"frames={len(self.frames)} points={len(cloud)} path={self.ply_path}"

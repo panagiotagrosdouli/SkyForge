@@ -42,6 +42,8 @@ The ROS2 simulation node exposes mission lifecycle services for start, stop and 
 
 For physical RGB capture, `skyforge_real_camera.launch.py` starts `v4l2_camera`, converts frames through `cv_bridge`, and feeds the same online reconstruction node. A real UAV pose topic must be supplied by the flight-controller bridge; camera-only tests may use `use_sim_pose:=true`.
 
+Set `reconstruction_mode:=sfm` to consume calibrated `CameraInfo` intrinsics and run the OpenCV RGB-only SfM backend. The default `proxy` mode remains useful for pipeline smoke tests without calibration or OpenCV.
+
 `skyforge_mavros_camera.launch.py` adds the MAVROS adapter. It bridges `/mavros/local_position/pose` to `/skyforge/uav/pose`, so camera images and real vehicle poses enter the same reconstruction path.
 
 `skyforge_px4_camera.launch.py` provides a native PX4 path from `/fmu/out/vehicle_odometry`. The adapter converts PX4's NED/FRD convention into ROS ENU/FLU before the pose reaches the camera/reconstruction pipeline.
