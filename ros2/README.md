@@ -80,3 +80,14 @@ ros2 launch skyforge_ros2 skyforge_mavros_camera.launch.py \
 ```
 
 Start MAVROS/PX4 or ArduPilot separately so that the configured pose topic is available. The bridge republishes it as `/skyforge/uav/pose`, consumed by the online reconstruction node.
+
+For native PX4 ROS2 uORB odometry:
+
+```bash
+ros2 launch skyforge_ros2 skyforge_px4_camera.launch.py \
+  device:=/dev/video0 \
+  px4_pose_topic:=/fmu/out/vehicle_odometry \
+  camera_info_url:=file:///absolute/path/camera.yaml
+```
+
+The PX4 adapter converts PX4 NED/FRD coordinates to ROS ENU/FLU before publishing `/skyforge/uav/pose`.
