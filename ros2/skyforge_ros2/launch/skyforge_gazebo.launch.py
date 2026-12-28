@@ -1,0 +1,31 @@
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+from pathlib import Path
+
+
+def generate_launch_description():
+    package_dir = Path(get_package_share_directory("skyforge_ros2"))
+    world = str(package_dir / "worlds" / "skyforge_world.sdf")
+    gazebo_launch = Path(get_package_share_directory("ros_gz_sim")) / "launch" / "gz_sim.launch.py"
+    return LaunchDescription([
+        DeclareLaunchArgument("method", default_value="orbit"),
+        DeclareLaunchArgument("speed", default_value="2.0"),
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(str(gazebo_launch)),
+            launch_arguments={"gz_args": ["-r ", world]}.items(),
+        ),
+        Node(
+            package="skyforge_ros2",
+            executable="skyforge_sim_node",
+            name="skyforge_simulation",
+            output="screen",
+            parameters=[{
+                "method": LaunchConfiguration("method"),
+                "speed": LaunchConfiguration("speed"),
+            }],
+        ),
+    ])

@@ -9,7 +9,11 @@ setup(
     data_files=[
         ("share/ament_index/resource_index/packages", ["resource/skyforge_ros2"]),
         (f"share/{package_name}", ["package.xml"]),
-        (f"share/{package_name}/launch", ["launch/skyforge_simulation.launch.py"]),
+        (f"share/{package_name}/launch", [
+            "launch/skyforge_simulation.launch.py",
+            "launch/skyforge_gazebo.launch.py",
+        ]),
+        (f"share/{package_name}/worlds", ["worlds/skyforge_world.sdf"]),
     ],
     install_requires=["setuptools"],
     zip_safe=True,

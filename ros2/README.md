@@ -21,6 +21,9 @@ source install/setup.bash
 
 ```bash
 ros2 launch skyforge_ros2 skyforge_simulation.launch.py method:=orbit speed:=2.0
+
+# Gazebo Sim world + SkyForge ROS2 node
+ros2 launch skyforge_ros2 skyforge_gazebo.launch.py method:=orbit speed:=2.0
 ```
 
 Available topics:
@@ -33,3 +36,5 @@ Available topics:
 Open RViz2, set the fixed frame to `world`, and add `Path`, `Pose`, and `Marker` displays.
 
 The node is an adapter around the deterministic simulator, so it remains reproducible and does not require flight hardware.
+
+The Gazebo launch also starts `gazebo/skyforge_world.sdf`, containing a ground plane, a cylindrical target structure, a UAV body and an RGB camera sensor on `/skyforge/camera/image_raw`.
