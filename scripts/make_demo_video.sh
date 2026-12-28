@@ -14,11 +14,12 @@ FPS="${FPS:-15}"
 FONT="${FONT:-/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf}"
 
 command -v ffmpeg >/dev/null 2>&1 || { echo "ffmpeg is required" >&2; exit 1; }
+command -v python3 >/dev/null 2>&1 || { echo "python3 is required" >&2; exit 1; }
 mkdir -p "${OUTPUT_DIR}"
 
 if [[ ! -s "${FLIGHT_VIDEO}" ]]; then
   cd "${REPO_ROOT}"
-  python -m skyforge.cli video \
+  python3 -m skyforge.cli video \
     --method orbit \
     --output "${FLIGHT_VIDEO}" \
     --fps "${FPS}"
