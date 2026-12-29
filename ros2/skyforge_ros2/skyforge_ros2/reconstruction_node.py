@@ -45,10 +45,14 @@ class SkyForgeReconstructionNode:
                 self.declare_parameter("ply_path", "outputs/ros2_reconstruction.ply")
                 self.declare_parameter("every_n_frames", 12)
                 self.declare_parameter("reconstruction_mode", "proxy")
+                self.declare_parameter("image_topic", "/skyforge/camera/image_raw")
+                self.declare_parameter("camera_info_topic", "/skyforge/camera/camera_info")
                 self.frame_dir = FilesystemPath(self.get_parameter("frame_dir").value)
                 self.ply_path = FilesystemPath(self.get_parameter("ply_path").value)
                 self.every_n_frames = max(int(self.get_parameter("every_n_frames").value), 2)
                 self.reconstruction_mode = self.get_parameter("reconstruction_mode").value
+                self.image_topic = self.get_parameter("image_topic").value
+                self.camera_info_topic = self.get_parameter("camera_info_topic").value
                 self.frame_dir.mkdir(parents=True, exist_ok=True)
                 self.frames: list[np.ndarray] = []
                 self.poses: list[Pose] = []
@@ -57,13 +61,13 @@ class SkyForgeReconstructionNode:
                 self.frame_index = 0
                 self.bridge = CvBridge()
                 self.image_sub = self.create_subscription(
-                    Image, "/skyforge/camera/image_raw", self.on_image, qos_profile_sensor_data
+                    Image, self.image_topic, self.on_image, qos_profile_sensor_data
                 )
                 self.pose_sub = self.create_subscription(
                     PoseStamped, "/skyforge/uav/pose", self.on_pose, 10
                 )
                 self.camera_info_sub = self.create_subscription(
-                    CameraInfo, "/skyforge/camera/camera_info", self.on_camera_info, qos_profile_sensor_data
+                    CameraInfo, self.camera_info_topic, self.on_camera_info, qos_profile_sensor_data
                 )
                 self.status_pub = self.create_publisher(
                     String, "/skyforge/reconstruction/status", 10
