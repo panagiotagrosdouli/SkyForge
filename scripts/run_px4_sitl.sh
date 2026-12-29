@@ -19,6 +19,7 @@ CAMERA_INFO_GZ_TOPIC="${CAMERA_INFO_GZ_TOPIC:-}"
 
 px4_pid=""
 agent_pid=""
+probe_pid=""
 
 die() {
   echo "[SkyForge] ERROR: $*" >&2
@@ -32,6 +33,10 @@ need_command() {
 cleanup() {
   status=$?
   trap - EXIT INT TERM
+  if [[ -n "${probe_pid}" ]] && kill -0 "${probe_pid}" 2>/dev/null; then
+    kill "${probe_pid}" 2>/dev/null || true
+    wait "${probe_pid}" 2>/dev/null || true
+  fi
   if [[ -n "${agent_pid}" ]] && kill -0 "${agent_pid}" 2>/dev/null; then
     kill "${agent_pid}" 2>/dev/null || true
     wait "${agent_pid}" 2>/dev/null || true
@@ -85,6 +90,8 @@ if [[ -z "${CAMERA_INFO_GZ_TOPIC}" && -n "${CAMERA_GZ_TOPIC}" ]]; then
 fi
 if [[ -n "${CAMERA_GZ_TOPIC}" ]]; then
   echo "[SkyForge] Using Gazebo RGB topic: ${CAMERA_GZ_TOPIC}"
+else
+  echo "[SkyForge] WARNING: no Gazebo RGB topic detected; launch default will be used"
 fi
 if [[ -n "${CAMERA_INFO_GZ_TOPIC}" ]]; then
   echo "[SkyForge] Using Gazebo CameraInfo topic: ${CAMERA_INFO_GZ_TOPIC}"
@@ -99,5 +106,27 @@ launch_args=(
 )
 [[ -n "${CAMERA_GZ_TOPIC}" ]] && launch_args+=("camera_gz_topic:=${CAMERA_GZ_TOPIC}")
 [[ -n "${CAMERA_INFO_GZ_TOPIC}" ]] && launch_args+=("camera_info_gz_topic:=${CAMERA_INFO_GZ_TOPIC}")
+
+(
+  sleep 10
+  echo "[SkyForge probe] Gazebo topics:"
+  if command -v gz >/dev/null 2>&1; then
+    gz topic -l 2>&1 | grep -E 'camera|image|IMX214' || true
+    if [[ -n "${CAMERA_GZ_TOPIC}" ]]; then
+      echo "[SkyForge probe] Gazebo topic info for ${CAMERA_GZ_TOPIC}:"
+      timeout 10s gz topic -i -t "${CAMERA_GZ_TOPIC}" 2>&1 || true
+    fi
+  else
+    echo "[SkyForge probe] gz command is not installed"
+  fi
+  echo "[SkyForge probe] ROS 2 topics:"
+  ros2 topic list 2>&1 || true
+  if [[ -n "${CAMERA_GZ_TOPIC}" ]]; then
+    echo "[SkyForge probe] ROS 2 image rate for ${CAMERA_GZ_TOPIC}:"
+    timeout 15s ros2 topic hz "${CAMERA_GZ_TOPIC}" 2>&1 || true
+  fi
+) > outputs/camera_probe.log 2>&1 &
+probe_pid=$!
+
 ros2 launch skyforge_ros2 skyforge_px4_sitl.launch.py \
   "${launch_args[@]}"
