@@ -17,6 +17,7 @@
   <exec_depend>v4l2_camera</exec_depend>
   <exec_depend>ros_gz_interfaces</exec_depend>
   <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>ros_gz_image</exec_depend>
   <exec_depend>rosgraph_msgs</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
