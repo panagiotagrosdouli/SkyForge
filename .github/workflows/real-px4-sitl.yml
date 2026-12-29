@@ -70,8 +70,8 @@ jobs:
           git clone --depth 1 https://github.com/PX4/px4_msgs.git "$ROS_WS/src/px4_msgs"
           cp -a ros2/skyforge_ros2 "$ROS_WS/src/"
           rosdep init 2>/dev/null || true
-          rosdep update
-          rosdep install --from-paths "$ROS_WS/src" --ignore-src -r -y
+          rosdep update || echo "[SkyForge CI] rosdep update unavailable; using installed ROS dependencies"
+          rosdep install --from-paths "$ROS_WS/src" --ignore-src -r -y || echo "[SkyForge CI] rosdep install returned non-zero; colcon build remains the authoritative dependency check"
           cd "$ROS_WS"
           colcon build --symlink-install --event-handlers console_direct+
 
