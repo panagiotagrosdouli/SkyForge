@@ -29,7 +29,7 @@ class SkyForgePX4OffboardNode:
         try:
             from geometry_msgs.msg import PoseStamped
             from px4_msgs.msg import OffboardControlMode, TrajectorySetpoint, VehicleCommand
-            from px4_msgs.msg import VehicleLocalPosition, VehicleStatus
+            from px4_msgs.msg import VehicleLocalPosition, VehicleOdometry, VehicleStatus
             from rclpy.node import Node
             from rclpy.qos import qos_profile_sensor_data
             from std_msgs.msg import String
@@ -63,6 +63,7 @@ class SkyForgePX4OffboardNode:
                 self.index = 0
                 self.counter = 0
                 self.local_position = None
+                self.vehicle_odometry = None
                 self.vehicle_status = None
                 self.position_pub = self.create_publisher(
                     TrajectorySetpoint, "/fmu/in/trajectory_setpoint", 10
@@ -79,6 +80,12 @@ class SkyForgePX4OffboardNode:
                     VehicleLocalPosition,
                     "/fmu/out/vehicle_local_position",
                     self.on_local_position,
+                    qos_profile_sensor_data,
+                )
+                self.create_subscription(
+                    VehicleOdometry,
+                    "/fmu/out/vehicle_odometry",
+                    self.on_vehicle_odometry,
                     qos_profile_sensor_data,
                 )
                 self.create_subscription(
@@ -99,8 +106,28 @@ class SkyForgePX4OffboardNode:
             def on_local_position(self, message):
                 self.local_position = message
 
+            def on_vehicle_odometry(self, message):
+                self.vehicle_odometry = message
+
             def on_vehicle_status(self, message):
                 self.vehicle_status = message
+
+            def current_position_ned(self):
+                if self.local_position is not None:
+                    return (
+                        self.local_position.x,
+                        self.local_position.y,
+                        self.local_position.z,
+                        "vehicle_local_position",
+                    )
+                if self.vehicle_odometry is not None and len(self.vehicle_odometry.position) >= 3:
+                    return (
+                        self.vehicle_odometry.position[0],
+                        self.vehicle_odometry.position[1],
+                        self.vehicle_odometry.position[2],
+                        "vehicle_odometry",
+                    )
+                return None
 
             def publish_offboard_mode(self):
                 message = OffboardControlMode()
@@ -139,14 +166,31 @@ class SkyForgePX4OffboardNode:
                 self.position_pub.publish(message)
 
             def publish_ros_pose(self):
-                if self.local_position is None:
+                current = self.current_position_ned()
+                if current is None:
                     return
+                north, east, down, source = current
                 message = PoseStamped()
                 message.header.stamp = self.get_clock().now().to_msg()
                 message.header.frame_id = "world"
-                message.pose.position.x = self.local_position.y
-                message.pose.position.y = self.local_position.x
-                message.pose.position.z = -self.local_position.z
+                message.pose.position.x = east
+                message.pose.position.y = north
+                message.pose.position.z = -down
+                if source == "vehicle_odometry" and len(self.vehicle_odometry.q) >= 4:
+                    qw, qx, qy, qz = self.vehicle_odometry.q[:4]
+                    yaw_ned = math.atan2(
+                        2.0 * (qw * qz + qx * qy),
+                        1.0 - 2.0 * (qy * qy + qz * qz),
+                    )
+                    message.pose.orientation.w = 1.0
+                    message.pose.orientation.z = math.sin(
+                        _enu_yaw_to_ned(yaw_ned) / 2.0
+                    )
+                    message.pose.orientation.w = math.cos(
+                        _enu_yaw_to_ned(yaw_ned) / 2.0
+                    )
+                else:
+                    message.pose.orientation.w = 1.0
                 self.pose_pub.publish(message)
 
             def tick(self):
@@ -158,18 +202,20 @@ class SkyForgePX4OffboardNode:
                 if self.counter == delay:
                     self.publish_vehicle_command(VehicleCommand.VEHICLE_CMD_DO_SET_MODE, 1.0, 6.0)
                     self.publish_vehicle_command(VehicleCommand.VEHICLE_CMD_COMPONENT_ARM_DISARM, 1.0)
-                if self.counter > delay and self.local_position is not None:
+                current = self.current_position_ned()
+                if self.counter > delay and current is not None:
+                    north_current, east_current, down_current, source = current
                     waypoint = self.waypoints[min(self.index, len(self.waypoints) - 1)]
                     north, east, down = _enu_to_ned(*waypoint.position.as_tuple())
                     error = math.sqrt(
-                        (self.local_position.x - north) ** 2
-                        + (self.local_position.y - east) ** 2
-                        + (self.local_position.z - down) ** 2
+                        (north_current - north) ** 2
+                        + (east_current - east) ** 2
+                        + (down_current - down) ** 2
                     )
                     if error < 0.6 and self.index < len(self.waypoints) - 1:
                         self.index += 1
                     status = String()
-                    status.data = f"px4_offboard=True waypoint={self.index} error={error:.2f}m"
+                    status.data = f"px4_offboard=True source={source} waypoint={self.index} error={error:.2f}m"
                     self.status_pub.publish(status)
 
         return _Node()
