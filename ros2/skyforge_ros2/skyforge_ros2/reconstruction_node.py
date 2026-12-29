@@ -13,7 +13,7 @@ _skyforge_source = os.environ.get("SKYFORGE_SOURCE")
 if _skyforge_source and _skyforge_source not in sys.path:
     sys.path.insert(0, _skyforge_source)
 
-from skyforge.config import Pose, Vec3  # noqa: E402
+from skyforge.config import ExperimentConfig, Pose, Vec3  # noqa: E402
 from skyforge.camera import CameraModel  # noqa: E402
 from skyforge.reconstruction import reconstruct_proxy, write_ply  # noqa: E402
 from skyforge.sfm import reconstruct_sfm  # noqa: E402
@@ -59,6 +59,8 @@ class SkyForgeReconstructionNode:
                 self.last_pose: Pose | None = None
                 self.camera_model: CameraModel | None = None
                 self.frame_index = 0
+                self.fallback_config = ExperimentConfig()
+                self.fallback_pose_warned = False
                 self.bridge = CvBridge()
                 self.image_sub = self.create_subscription(
                     Image, self.image_topic, self.on_image, qos_profile_sensor_data
@@ -98,8 +100,29 @@ class SkyForgeReconstructionNode:
                     ),
                 )
 
+            def planned_proxy_pose(self):
+                if self.reconstruction_mode != "proxy":
+                    return None
+                if not self.fallback_pose_warned:
+                    self.get_logger().warning(
+                        "No PX4 local pose received; proxy reconstruction uses planned orbit poses. "
+                        "RGB frames remain real, but SfM mode still requires measured pose/CameraInfo."
+                    )
+                    self.fallback_pose_warned = True
+                cfg = self.fallback_config
+                angle = 2.0 * math.pi * (self.frame_index % cfg.orbit_views) / cfg.orbit_views
+                return Pose(
+                    Vec3(
+                        cfg.structure_center.x + cfg.orbit_radius * math.cos(angle),
+                        cfg.structure_center.y + cfg.orbit_radius * math.sin(angle),
+                        cfg.orbit_altitude,
+                    ),
+                    yaw=angle + math.pi,
+                )
+
             def on_image(self, message):
-                if self.last_pose is None:
+                pose = self.last_pose or self.planned_proxy_pose()
+                if pose is None:
                     return
                 try:
                     image = self.bridge.imgmsg_to_cv2(message, desired_encoding="rgb8")
@@ -108,7 +131,7 @@ class SkyForgeReconstructionNode:
                     return
                 image = np.asarray(image).copy()
                 self.frames.append(image)
-                self.poses.append(self.last_pose)
+                self.poses.append(pose)
                 np.save(self.frame_dir / f"frame_{self.frame_index:05d}.npy", image)
                 self.frame_index += 1
                 if len(self.frames) >= self.every_n_frames and len(self.frames) % self.every_n_frames == 0:
