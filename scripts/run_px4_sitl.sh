@@ -90,7 +90,7 @@ fi
 
 if command -v gz >/dev/null 2>&1; then
   gz_topics=""
-  for _ in {1..30}; do
+  for _ in {1..180}; do
     gz_topics="$(timeout 5s gz topic -l 2>/dev/null || true)"
     if grep -qE '^/clock$' <<<"$gz_topics"; then
       break
