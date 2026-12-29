@@ -105,6 +105,18 @@ jobs:
             exit "${status}"
           fi
 
+      - name: Inspect runtime camera diagnostics
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          echo "=== output files ==="
+          ls -lah outputs
+          echo "=== camera probe ==="
+          sed -n '1,260p' outputs/camera_probe.log
+          echo "=== frame-related ROS log lines ==="
+          grep -E 'frames=|Could not decode|video writer|camera|image|error|ERROR' outputs/skyforge_ros2.log | tail -120
+
       - name: Verify real simulation outputs
         shell: bash
         run: |
