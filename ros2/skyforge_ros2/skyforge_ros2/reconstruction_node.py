@@ -142,21 +142,21 @@ class SkyForgeReconstructionNode:
                 self.poses.append(pose)
 
                 if self.reconstruction_mode == "sfm":
-                        if self.camera_model is None:
-                            self.get_logger().warning("Waiting for calibrated CameraInfo before RGB SfM")
-                            return
-                        try:
-                            cloud = reconstruct_sfm(self.frames, self.camera_model)
-                        except RuntimeError as exc:
-                            self.get_logger().error(str(exc))
-                            return
-                    else:
-                        cloud = reconstruct_proxy(self.frames, self.poses)
-                    write_ply(cloud, self.ply_path)
-                    status = String()
-                    status.data = f"frames={len(self.frames)} points={len(cloud)} path={self.ply_path}"
-                    self.status_pub.publish(status)
-                    self.get_logger().info(status.data)
+                    if self.camera_model is None:
+                        self.get_logger().warning("Waiting for calibrated CameraInfo before RGB SfM")
+                        return
+                    try:
+                        cloud = reconstruct_sfm(self.frames, self.camera_model)
+                    except RuntimeError as exc:
+                        self.get_logger().error(str(exc))
+                        return
+                else:
+                    cloud = reconstruct_proxy(self.frames, self.poses)
+                write_ply(cloud, self.ply_path)
+                status = String()
+                status.data = f"frames={len(self.frames)} points={len(cloud)} path={self.ply_path}"
+                self.status_pub.publish(status)
+                self.get_logger().info(status.data)
 
         return _Node()
 
