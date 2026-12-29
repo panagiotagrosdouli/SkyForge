@@ -71,7 +71,6 @@ def generate_launch_description():
             parameters=[{"use_sim_time": True}],
             arguments=[
                 LaunchConfiguration("camera_gz_topic"),
-                LaunchConfiguration("camera_ros_topic"),
             ],
         ),
         Node(
@@ -107,6 +106,8 @@ def generate_launch_description():
                 "ply_path": "outputs/px4_reconstruction.ply",
                 "every_n_frames": 12,
                 "reconstruction_mode": LaunchConfiguration("reconstruction_mode"),
+                "image_topic": LaunchConfiguration("camera_gz_topic"),
+                "camera_info_topic": "/skyforge/camera/camera_info",
                 "use_sim_time": True,
             }],
         ),
@@ -117,7 +118,7 @@ def generate_launch_description():
             output="screen",
             condition=IfCondition(LaunchConfiguration("record_video")),
             parameters=[{
-                "image_topic": "/skyforge/camera/image_raw",
+                "image_topic": LaunchConfiguration("camera_gz_topic"),
                 "output_path": LaunchConfiguration("video_path"),
                 "fps": 20.0,
                 "use_sim_time": True,
