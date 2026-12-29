@@ -62,7 +62,7 @@ jobs:
           export ROS_WS="$RUNNER_TEMP/ros2_px4_ws"
           export AMENT_TRACE_SETUP_FILES=""
           source /opt/ros/jazzy/setup.bash
-          python3 -m pip install --break-system-packages --ignore-installed -e .
+          python3 -m pip install --break-system-packages --no-deps -e .
           python3 -m pip install --break-system-packages --ignore-installed "numpy<2"
           python3 -c "import numpy, cv2; print(f\"NumPy {numpy.__version__}; OpenCV {cv2.__version__}\")"
           mkdir -p "$ROS_WS/src"
