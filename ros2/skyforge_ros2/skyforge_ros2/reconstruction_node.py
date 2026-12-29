@@ -34,6 +34,7 @@ class SkyForgeReconstructionNode:
             from sensor_msgs.msg import Image
             from sensor_msgs.msg import CameraInfo
             from std_msgs.msg import String
+            from tf2_msgs.msg import TFMessage
             from cv_bridge import CvBridge
         except ImportError as exc:  # pragma: no cover - requires ROS 2 installation
             raise RuntimeError("ROS 2 reconstruction requires a sourced ROS 2 installation") from exc
@@ -57,6 +58,8 @@ class SkyForgeReconstructionNode:
                 self.frames: list[np.ndarray] = []
                 self.poses: list[Pose] = []
                 self.last_pose: Pose | None = None
+                self.gazebo_pose: Pose | None = None
+                self.gazebo_pose_logged = False
                 self.camera_model: CameraModel | None = None
                 self.frame_index = 0
                 self.fallback_config = ExperimentConfig()
@@ -67,6 +70,9 @@ class SkyForgeReconstructionNode:
                 )
                 self.pose_sub = self.create_subscription(
                     PoseStamped, "/skyforge/uav/pose", self.on_pose, 10
+                )
+                self.gazebo_pose_sub = self.create_subscription(
+                    TFMessage, "/skyforge/gazebo/poses", self.on_gazebo_pose, 10
                 )
                 self.camera_info_sub = self.create_subscription(
                     CameraInfo, self.camera_info_topic, self.on_camera_info, qos_profile_sensor_data
@@ -100,6 +106,32 @@ class SkyForgeReconstructionNode:
                     ),
                 )
 
+            def on_gazebo_pose(self, message):
+                for transform in message.transforms:
+                    frame = (
+                        f"{transform.header.frame_id}/{transform.child_frame_id}"
+                    ).lower()
+                    child = transform.child_frame_id.lower()
+                    if "x500" not in frame and "base_link" not in child:
+                        continue
+                    translation = transform.transform.translation
+                    orientation = transform.transform.rotation
+                    self.gazebo_pose = Pose(
+                        Vec3(translation.x, translation.y, translation.z),
+                        yaw=_yaw_from_quaternion(
+                            orientation.x,
+                            orientation.y,
+                            orientation.z,
+                            orientation.w,
+                        ),
+                    )
+                    if not self.gazebo_pose_logged:
+                        self.get_logger().info(
+                            "Gazebo pose telemetry active; using measured simulator pose"
+                        )
+                        self.gazebo_pose_logged = True
+                    return
+
             def planned_proxy_pose(self):
                 if self.reconstruction_mode != "proxy":
                     return None
@@ -121,7 +153,7 @@ class SkyForgeReconstructionNode:
                 )
 
             def on_image(self, message):
-                pose = self.last_pose or self.planned_proxy_pose()
+                pose = self.last_pose or self.gazebo_pose or self.planned_proxy_pose()
                 if pose is None:
                     return
                 try:
