@@ -66,6 +66,7 @@ class SkyForgeRGBVideoNode:
                     status = String()
                     status.data = f"frames={self.frame_count} path={self.output_path}"
                     self.status_pub.publish(status)
+                    self.get_logger().info(status.data)
 
             def close(self):
                 if self.writer is not None:
