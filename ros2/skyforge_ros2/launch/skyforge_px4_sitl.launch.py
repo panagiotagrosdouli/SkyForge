@@ -43,6 +43,10 @@ def generate_launch_description():
         DeclareLaunchArgument("record_video", default_value="false"),
         DeclareLaunchArgument("video_path", default_value="outputs/px4_camera.mp4"),
         DeclareLaunchArgument("gazebo_world", default_value="default"),
+        DeclareLaunchArgument(
+            "gazebo_pose_gz_topic",
+            default_value="/world/default/pose/info",
+        ),
         DeclareLaunchArgument("spawn_target", default_value="true"),
         Node(
             package="skyforge_ros2",
@@ -80,6 +84,27 @@ def generate_launch_description():
             output="screen",
             parameters=[{"use_sim_time": True}],
             arguments=[camera_info_bridge, "--ros-args", "-r", camera_info_remap],
+        ),
+        Node(
+            package="ros_gz_bridge",
+            executable="parameter_bridge",
+            name="skyforge_px4_gazebo_pose_bridge",
+            output="screen",
+            parameters=[{"use_sim_time": True}],
+            arguments=[
+                PythonExpression([
+                    "'",
+                    LaunchConfiguration("gazebo_pose_gz_topic"),
+                    "@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V'",
+                ]),
+                "--ros-args",
+                "-r",
+                PythonExpression([
+                    "'",
+                    LaunchConfiguration("gazebo_pose_gz_topic"),
+                    ":=/skyforge/gazebo/poses'",
+                ]),
+            ],
         ),
         Node(
             package="ros_gz_sim",
