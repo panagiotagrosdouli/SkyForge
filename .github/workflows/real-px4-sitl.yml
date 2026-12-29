@@ -86,7 +86,13 @@ jobs:
           export RECONSTRUCTION_MODE=proxy
           export VIDEO_PATH="$GITHUB_WORKSPACE/outputs/px4_camera.mp4"
           mkdir -p outputs
+          set +e
           timeout --signal=INT 180s bash ./scripts/run_px4_sitl.sh 2>&1 | tee outputs/skyforge_ros2.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "${status}" -ne 124 ] && [ "${status}" -ne 130 ]; then
+            exit "${status}"
+          fi
 
       - name: Verify real simulation outputs
         shell: bash
