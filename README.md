@@ -11,6 +11,26 @@ SkyForge is a reproducible baseline for UAV viewpoint planning, synthetic RGB da
 > The preview is a reproducible software-rendered baseline. A live PX4/Gazebo
 > recording is produced by `scripts/run_px4_sitl.sh` on the real ROS2 runtime.
 
+## Real PX4 SITL + Gazebo + ROS 2 run
+
+The repository includes a real, headless CI workflow at
+[`.github/workflows/real-px4-sitl.yml`](.github/workflows/real-px4-sitl.yml).
+It builds PX4 SITL, Micro XRCE-DDS Agent and the ROS 2 workspace, starts the
+Gazebo `gz_x500_mono_cam` vehicle with its RGB sensor, bridges the image through
+`ros_gz_image`, records an MP4 and exports a PLY point cloud.
+
+Run it from GitHub Actions with **Actions → Real PX4 SITL simulation → Run
+workflow**. The resulting `skyforge-real-px4-sitl` artifact contains:
+
+- `px4_camera.mp4`: RGB frames received from the Gazebo camera through ROS 2;
+- `px4_reconstruction.ply`: colored proxy point cloud generated online;
+- `px4_sitl.log`, `microxrceagent.log`, `skyforge_ros2.log` and
+  `camera_probe.log`: reproducibility diagnostics.
+
+The proxy cloud uses planned orbit poses only when PX4 local pose telemetry is
+not available. Therefore the RGB acquisition is real Gazebo/ROS 2 data, while
+metric SfM requires measured poses and calibrated camera information.
+
 ## Demo video
 
 Generate the MP4 with a short project intro followed by the RGB survey and
@@ -72,7 +92,7 @@ ros2 launch skyforge_ros2 skyforge_gazebo.launch.py method:=orbit
 ros2 launch skyforge_ros2 skyforge_gazebo_rviz.launch.py method:=orbit
 ```
 
-For real PX4 SITL flight dynamics, see [`px4/README.md`](px4/README.md). The deterministic Gazebo launch remains available as a reproducible baseline; the PX4 profile uses `make px4_sitl gz_x500_depth` and ROS 2 offboard setpoints.
+For real PX4 SITL flight dynamics, see [`px4/README.md`](px4/README.md). The deterministic Gazebo launch remains available as a reproducible baseline; the CI PX4 profile uses `make px4_sitl gz_x500_mono_cam`, real Gazebo RGB topics, Micro XRCE-DDS and ROS 2 offboard setpoints.
 
 The experiment writes `results.json`, `metrics.csv`, captured `.npy` RGB frames and `orbit.ply`/`lawnmower.ply` under the selected output directory.
 
