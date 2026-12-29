@@ -27,6 +27,7 @@ jobs:
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             sudo git wget curl cmake build-essential libasio-dev libtinyxml2-dev ffmpeg \
+            libgl1-mesa-dri libegl1-mesa mesa-vulkan-drivers \
             python3-colcon-common-extensions python3-rosdep python3-pip \
             ros-jazzy-ros-gz-sim ros-jazzy-ros-gz-bridge ros-jazzy-ros-gz-interfaces ros-jazzy-ros-gz-image ros-jazzy-cv-bridge
           rm -rf /var/lib/apt/lists/*
@@ -80,7 +81,14 @@ jobs:
           set -Eeo pipefail
           export PX4_DIR="$RUNNER_TEMP/PX4-Autopilot"
           export ROS_WS="$RUNNER_TEMP/ros2_px4_ws"
+          export PX4_TARGET=gz_x500_mono_cam
+          export PX4_GZ_WORLD=default
+          export CAMERA_GZ_TOPIC=/world/default/model/x500_mono_cam_0/link/camera_link/sensor/camera/image
+          export CAMERA_INFO_GZ_TOPIC=/world/default/model/x500_mono_cam_0/link/camera_link/sensor/camera/camera_info
+          export STARTUP_DELAY=20
           export HEADLESS=1
+          export LIBGL_ALWAYS_SOFTWARE=1
+          export MESA_GL_VERSION_OVERRIDE=3.3
           export METHOD=orbit
           export RECORD_VIDEO=true
           export RECONSTRUCTION_MODE=proxy
@@ -101,6 +109,7 @@ jobs:
           test -s outputs/px4_sitl.log
           test -s outputs/microxrceagent.log
           test -s outputs/skyforge_ros2.log
+          test -s outputs/camera_probe.log
           test -s outputs/px4_camera.mp4
           test -s outputs/px4_reconstruction.ply
 
