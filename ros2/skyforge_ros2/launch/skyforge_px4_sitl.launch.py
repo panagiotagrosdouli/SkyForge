@@ -11,13 +11,6 @@ def generate_launch_description():
     target_model = str(
         Path(get_package_share_directory("skyforge_ros2")) / "models" / "target_structure.sdf"
     )
-    camera_bridge = PythonExpression([
-        "'",
-        LaunchConfiguration("camera_ros_topic"),
-        "@sensor_msgs/msg/Image[",
-        LaunchConfiguration("camera_gz_topic"),
-        "'",
-    ])
     camera_info_bridge = PythonExpression([
         "'",
         LaunchConfiguration("camera_info_gz_topic"),
@@ -65,12 +58,20 @@ def generate_launch_description():
         Node(
             package="ros_gz_bridge",
             executable="parameter_bridge",
-            name="skyforge_px4_camera_bridge",
+            name="skyforge_px4_clock_bridge",
+            output="screen",
+            parameters=[{"use_sim_time": True}],
+            arguments=["/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock"],
+        ),
+        Node(
+            package="ros_gz_image",
+            executable="image_bridge",
+            name="skyforge_px4_camera_image_bridge",
             output="screen",
             parameters=[{"use_sim_time": True}],
             arguments=[
-                "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
-                camera_bridge,
+                LaunchConfiguration("camera_gz_topic"),
+                LaunchConfiguration("camera_ros_topic"),
             ],
         ),
         Node(
