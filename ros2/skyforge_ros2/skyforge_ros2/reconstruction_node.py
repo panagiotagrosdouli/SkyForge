@@ -127,6 +127,7 @@ class SkyForgeReconstructionNode:
                     status = String()
                     status.data = f"frames={len(self.frames)} points={len(cloud)} path={self.ply_path}"
                     self.status_pub.publish(status)
+                    self.get_logger().info(status.data)
 
         return _Node()
 
