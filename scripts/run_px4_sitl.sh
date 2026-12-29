@@ -92,7 +92,25 @@ if command -v gz >/dev/null 2>&1; then
   gz_topics=""
   for _ in {1..30}; do
     gz_topics="$(timeout 5s gz topic -l 2>/dev/null || true)"
-    if grep -qE '^/clock && command -v gz >/dev/null 2>&1; then
+    if grep -qE '^/clock$' <<<"$gz_topics"; then
+      break
+    fi
+    sleep 1
+  done
+  echo "[SkyForge] Gazebo topics detected before ROS launch:"
+  grep -E '^/clock$|camera|image|IMX214' <<<"$gz_topics" || true
+  if ! grep -qE '^/clock$' <<<"$gz_topics"; then
+    echo "[SkyForge] ERROR: Gazebo server is not publishing /clock"
+    tail -n 160 outputs/px4_sitl.log || true
+    exit 1
+  fi
+else
+  echo "[SkyForge] ERROR: gz CLI is not installed; cannot verify Gazebo runtime"
+  tail -n 160 outputs/px4_sitl.log || true
+  exit 1
+fi
+
+if [[ -z "${CAMERA_GZ_TOPIC}" ]] && command -v gz >/dev/null 2>&1; then
   CAMERA_GZ_TOPIC="$(gz topic -l 2>/dev/null | grep -E '/IMX214/image$|/camera/image$' | head -n 1 || true)"
 fi
 if [[ -z "${CAMERA_INFO_GZ_TOPIC}" && -n "${CAMERA_GZ_TOPIC}" ]]; then
