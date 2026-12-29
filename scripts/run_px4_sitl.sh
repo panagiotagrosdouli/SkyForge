@@ -88,7 +88,32 @@ if ! kill -0 "${px4_pid}" 2>/dev/null; then
   exit 1
 fi
 
-if command -v gz >/dev/null 2>&1; then\n  gz_topics=""\n  for _ in {1..180}; do\n    gz_topics="$(timeout 5s gz topic -l 2>/dev/null || true)"\n    if grep -qE "^/clock$" <<<"$gz_topics" && { [[ -z "${CAMERA_GZ_TOPIC}" ]] || grep -Fqx "${CAMERA_GZ_TOPIC}" <<<"$gz_topics"; }; then\n      break\n    fi\n    sleep 1\n  done\n  echo "[SkyForge] Gazebo topics detected before ROS launch:"\n  grep -E "^/clock$|camera|image|IMX214" <<<"$gz_topics" || true\n  if ! grep -qE "^/clock$" <<<"$gz_topics"; then\n    echo "[SkyForge] ERROR: Gazebo server is not publishing /clock"\n    tail -n 160 outputs/px4_sitl.log || true\n    exit 1\n  fi\nelse\n  echo "[SkyForge] ERROR: gz CLI is not installed; cannot verify Gazebo runtime"\n  tail -n 160 outputs/px4_sitl.log || true\n  exit 1\nfi\n\nif [[ -z "${CAMERA_GZ_TOPIC}" ]] && command -v gz >/dev/null 2>&1; then\n  CAMERA_GZ_TOPIC="$(gz topic -l 2>/dev/null | grep -E "/IMX214/image$|/camera/image$" | head -n 1 || true)"\nfi\nif [[ -z "${CAMERA_INFO_GZ_TOPIC}" && -n "${CAMERA_GZ_TOPIC}" ]]; then
+if command -v gz >/dev/null 2>&1; then
+  gz_topics=""
+  for _ in {1..180}; do
+    gz_topics="$(timeout 5s gz topic -l 2>/dev/null || true)"
+    if grep -qE "^/clock$" <<<"$gz_topics" && { [[ -z "${CAMERA_GZ_TOPIC}" ]] || grep -Fqx "${CAMERA_GZ_TOPIC}" <<<"$gz_topics"; }; then
+      break
+    fi
+    sleep 1
+  done
+  echo "[SkyForge] Gazebo topics detected before ROS launch:"
+  grep -E "^/clock$|camera|image|IMX214" <<<"$gz_topics" || true
+  if ! grep -qE "^/clock$" <<<"$gz_topics"; then
+    echo "[SkyForge] ERROR: Gazebo server is not publishing /clock"
+    tail -n 160 outputs/px4_sitl.log || true
+    exit 1
+  fi
+else
+  echo "[SkyForge] ERROR: gz CLI is not installed; cannot verify Gazebo runtime"
+  tail -n 160 outputs/px4_sitl.log || true
+  exit 1
+fi
+
+if [[ -z "${CAMERA_GZ_TOPIC}" ]] && command -v gz >/dev/null 2>&1; then
+  CAMERA_GZ_TOPIC="$(gz topic -l 2>/dev/null | grep -E "/IMX214/image$|/camera/image$" | head -n 1 || true)"
+fi
+if [[ -z "${CAMERA_INFO_GZ_TOPIC}" && -n "${CAMERA_GZ_TOPIC}" ]]; then
   CAMERA_INFO_GZ_TOPIC="${CAMERA_GZ_TOPIC%/image}/camera_info"
 fi
 if [[ -n "${CAMERA_GZ_TOPIC}" ]]; then
