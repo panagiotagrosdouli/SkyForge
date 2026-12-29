@@ -130,12 +130,18 @@ class SkyForgeReconstructionNode:
                     self.get_logger().warning(f"Could not decode camera frame: {exc}")
                     return
                 image = np.asarray(image).copy()
-                self.frames.append(image)
-                self.poses.append(pose)
                 np.save(self.frame_dir / f"frame_{self.frame_index:05d}.npy", image)
                 self.frame_index += 1
-                if len(self.frames) >= self.every_n_frames and len(self.frames) % self.every_n_frames == 0:
-                    if self.reconstruction_mode == "sfm":
+
+                # Keep only the reconstruction samples in RAM. The previous
+                # implementation retained every full-resolution RGB frame and
+                # could exhaust memory during a long PX4/Gazebo run.
+                if self.frame_index % self.every_n_frames != 0:
+                    return
+                self.frames.append(image)
+                self.poses.append(pose)
+
+                if self.reconstruction_mode == "sfm":
                         if self.camera_model is None:
                             self.get_logger().warning("Waiting for calibrated CameraInfo before RGB SfM")
                             return
